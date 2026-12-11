@@ -2006,14 +2006,17 @@ function zoneOf(x,z){if(inHome)return 3;if(Math.hypot(x,z)<9)return 6;if(z<-10.5
 function updZone(){const zn=zoneOf(me.position.x,me.position.z);if(zn===zoneNow)return;const first=zoneNow<0;zoneNow=zn;
   document.querySelectorAll('#zones button').forEach(b=>b.classList.toggle('on',+b.dataset.z===zn));
   if(!first&&mode==='walk')toast(['美食區','遊樂區','遊樂設施','我的家','住宅區','中央廣場','夜市大聖誕樹'][zn])}
+let stuckT=0;function clampP(P){if(inHome){P.x=clamp(P.x,HX-4.6,HX+4.6);P.z=clamp(P.z,-4.6,4.6)}else{P.x=clamp(P.x,-86,47);P.z=clamp(P.z,-49,47)}}
+function isFree(x,z,r){if(inHome?(x<HX-4.6||x>HX+4.6||z<-4.6||z>4.6):(x<-86||x>47||z<-49||z>47))return false;for(const c of COL){if(c.off)continue;if(c.b){if(Math.abs(x-c.x)<c.hx+r&&Math.abs(z-c.z)<c.hz+r)return false}else if(Math.hypot(x-c.x,z-c.z)<c.r+r)return false}return true}
+function unstick(P){for(let rad=.4;rad<6;rad+=.3)for(let a=0;a<16;a++){const x=P.x+Math.cos(a/16*Math.PI*2)*rad,z=P.z+Math.sin(a/16*Math.PI*2)*rad;if(isFree(x,z,.46)){P.x=x;P.z=z;toast('幫你從卡住的地方移出來了');return}}}
 function collide(p,r){for(const c of COL){if(c.off)continue;if(c.b){const dx=p.x-c.x,dz=p.z-c.z,ox=c.hx+r-Math.abs(dx),oz=c.hz+r-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)p.x+=Math.sign(dx||1)*ox;else p.z+=Math.sign(dz||1)*oz}}
   else{const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m){if(d<1e-4){p.x+=m}else{p.x+=dx/d*(m-d);p.z+=dz/d*(m-d)}}}}}
 function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   let mx=jv.x,mz=jv.y;if(keys.a||keys.arrowleft)mx=-1;if(keys.d||keys.arrowright)mx=1;if(keys.w||keys.arrowup)mz=-1;if(keys.s||keys.arrowdown)mz=1;
   const m=Math.min(1,Math.hypot(mx,mz)),busy=anyModal();let moving=false;const P=me.position;
   if(mode==='walk'&&m>.12&&!busy){const sp=8.6*m,cy=Math.cos(camS.yaw),sy=Math.sin(camS.yaw),ux0=mx/Math.hypot(mx,mz),uz0=mz/Math.hypot(mx,mz),ux=ux0*cy+uz0*sy,uz=-ux0*sy+uz0*cy;
-    P.x+=ux*sp*dt;P.z+=uz*sp*dt;collide(P,.42);
-    if(inHome){P.x=clamp(P.x,HX-4.6,HX+4.6);P.z=clamp(P.z,-4.6,4.6)}else{P.x=clamp(P.x,-86,47);P.z=clamp(P.z,-49,47)}
+    const ox0=P.x,oz0=P.z;P.x+=ux*sp*dt;P.z+=uz*sp*dt;for(let k=0;k<3;k++){collide(P,.42);clampP(P)}
+    const mv=Math.hypot(P.x-ox0,P.z-oz0);stuckT=mv<sp*dt*.15?stuckT+dt:0;if(stuckT>.8){stuckT=0;if(!isFree(P.x,P.z,.38))unstick(P)}
     let d=Math.atan2(ux,uz)-me.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.rotation.y+=d*Math.min(1,dt*12);moving=true;faceT=0}
   if(faceT>0)faceT-=dt;
   if((mode==='walk'&&faceT>0)||mode==='closet'){let d=camS.yaw-me.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));me.rotation.y+=d*Math.min(1,dt*8)}
