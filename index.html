@@ -74,6 +74,8 @@ button:disabled{opacity:.45;cursor:default}
 .wl{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:6px 0;border-radius:14px;background:rgba(255,255,255,.08);text-align:left}.wl b{display:block;font-size:15px}.wl small{opacity:.7;font-size:12.5px}.wl .act{width:auto;margin:0;padding:0 14px;min-height:38px;font-size:14px}
 .dot{position:absolute;top:4px;right:6px;width:11px;height:11px;border-radius:50%;background:#ff4f6a;box-shadow:0 0 0 2px #2c1f4a;display:none}.tb{position:relative}.tb.unread .dot{display:block}
 @keyframes chatPulse{0%,100%{box-shadow:0 0 0 0 rgba(98,200,148,.0)}50%{box-shadow:0 0 0 6px rgba(98,200,148,.45)}}#chatB.invite{animation:chatPulse 1.6s infinite}
+#mInv{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:30;width:min(92vw,380px);padding:12px 14px;border-radius:18px;background:linear-gradient(#5a3aa0,#3a2470);border:2px solid #ffd23a;box-shadow:0 8px 24px rgba(0,0,0,.4);text-align:center;font-size:15px}#mInv div{display:flex;gap:8px;margin-top:8px}#mInv button{flex:1;margin:0;min-height:40px}
+#mB:empty{display:none}#mB{margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(255,210,58,.12);border:1px solid rgba(255,210,58,.5);text-align:left}#mB h4{margin:0 0 6px;color:#ffd23a;font-size:15px}#mB .mr{display:flex;justify-content:space-between;padding:4px 0;font-size:14.5px}#mB .mr.me{color:#ffd23a;font-weight:900}
 .gd{text-align:left;padding-bottom:14px}.gd details{margin:6px 0;border-radius:14px;background:rgba(255,255,255,.07)}.gd summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:900;color:#ffc94a;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gd summary::-webkit-details-marker{display:none}.gd summary::after{content:'＋';color:#fff6ea;opacity:.7}.gd details[open] summary::after{content:'－'}.gd details>ul{margin:0;padding:0 14px 10px 30px}
 .box>button[data-close]{position:sticky;bottom:-18px;z-index:2;box-shadow:0 -10px 16px var(--box)}
 .modal.on .xclose{background:rgba(60,40,90,.95)}
@@ -256,6 +258,7 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
 <div id="who" class="modal"><div class="box"><h2>線上玩家</h2><p class="note">點「去找他」會直接走到他旁邊。在自己家裡的人別人看不到喔。</p><div id="whoL"></div>
   <div class="emo" style="margin-top:10px"><button class="chip" data-emo="哈囉大家！">哈囉大家！</button><button class="chip" data-emo="一起去聖誕樹！">一起去聖誕樹！</button><button class="chip" data-emo="誰要來比賽？">誰要來比賽？</button></div>
   <button class="ghost" data-close>關閉</button></div></div>
+<div id="mInv" style="display:none"><b id="mInvT"></b><div><button class="act" id="mJoin">加入比賽</button><button class="ghost" id="mNo">不要</button></div></div>
 <div id="guide" class="modal"><div class="box">
   <h2>夜市小鎮・遊戲說明</h2><div id="gdB" class="gd"></div>
   <button class="ghost" data-close>我知道了</button>
@@ -282,7 +285,7 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
   <button class="ghost" data-close>關電視</button></div></div>
 <div id="game" class="modal"><div class="box">
   <h2 id="gT"></h2><p id="gM"></p><div id="gB"></div>
-  <button class="big" id="gS">開始</button><br><button class="ghost" id="gX" data-close>離開攤位</button>
+  <div id="mB"></div><button class="big" id="gS">開始</button><button class="act" id="gMatch" style="display:none;margin-top:8px;background:linear-gradient(#ffd23a,#e0a010);color:#3a2a5c;box-shadow:0 4px 0 #a07010">🏁 邀請線上朋友一起比賽</button><br><button class="ghost" id="gX" data-close>離開攤位</button>
 </div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.module.js"}}</script>
@@ -1480,8 +1483,29 @@ function boothFrame(){const c=$('#bc'),st=BOOTH.st;if(!c||!st)return;const g=c.g
 function boothDone(run){const st=BOOTH.st;mode='walk';setFace('normal');const A=me.userData.P.arms;A.forEach(a=>{a.rotation.x=0;a.rotation.z=0});st.sheet=boothSheet(st);st.ph='done';const url=st.sheet.toDataURL('image/jpeg',.9);photos.push(url);setProg('photo',1);
   $('#bres').innerHTML=`<img src="${url}" alt="大頭貼" style="width:100%;border-radius:14px;margin-top:8px"><p class="note">在手機上長按圖片就能存到相簿。</p><a class="act" style="display:grid;place-items:center;text-decoration:none" download="夜市大頭貼.jpg" href="${url}">下載大頭貼</a>`;$('#bfr').style.display='';
   sfx('fanfare');finishGame(0,'大頭貼拍好囉！')}
+
+/* ================= 比賽模式 ================= */
+const MATCHG=new Set(['hoop','balloon','pachinko','fish','ring','bottle','mahjong']);let MT=null,mInvite=null;const mSeen=new Set();
+function gName(k){return (GAMES[k]&&GAMES[k].t)||k}
+function matchBtn(){const b=$('#gMatch');if(!b)return;const ok=room&&remotes.size>0&&MATCHG.has(gCur)&&!(MT&&Date.now()<MT.until);b.style.display=ok&&$('#gS').style.display!=='none'?'':'none'}
+$('#gMatch').addEventListener('click',()=>{if(!room||!MATCHG.has(gCur))return;const id=Date.now().toString(36);MT={id,g:gCur,host:'me',until:Date.now()+150000,done:false,paid:false};room.presence({mt:{id,g:gCur,u:MT.until},mj:id,ms:null}).catch(()=>{});
+  sfx('fanfare');toast(`已經邀請線上朋友比「${gName(gCur)}」！2 分 30 秒內各玩一局，分數最高的人贏`);renderMatch();matchBtn()});
+function remoteMatch(r,pr,peer){r.mj=pr.mj||null;r.ms=pr.ms&&typeof pr.ms==='object'?{id:String(pr.ms.id||''),sc:Number(pr.ms.sc)||0}:null;
+  const mt=pr.mt;if(mt&&typeof mt==='object'&&mt.id&&!mSeen.has(mt.id)&&Number(mt.u)>Date.now()&&GAMES[mt.g]&&MATCHG.has(mt.g)){mSeen.add(mt.id);if(!(MT&&Date.now()<MT.until)){mInvite={id:String(mt.id),g:mt.g,u:Number(mt.u),peer,name:r.name||'朋友'};
+    $('#mInvT').textContent=`🏁 ${mInvite.name} 邀你比賽「${gName(mt.g)}」！`;$('#mInv').style.display='';sfx('ding');setTimeout(()=>{if(mInvite&&mInvite.id===mt.id){$('#mInv').style.display='none';mInvite=null}},Math.max(5000,mInvite.u-Date.now()-20000))}}
+  if(MT&&$('#game').classList.contains('on'))renderMatch()}
+$('#mNo').addEventListener('click',()=>{$('#mInv').style.display='none';mInvite=null});
+$('#mJoin').addEventListener('click',()=>{const v=mInvite;$('#mInv').style.display='none';mInvite=null;if(!v||Date.now()>v.u){toast('比賽已經結束了');return}
+  if(mode!=='walk'){toast('先結束目前的活動再加入喔');return}document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'));MT={id:v.id,g:v.g,host:v.peer,until:v.u,done:false};room&&room.presence({mj:v.id,ms:null}).catch(()=>{});openGame(v.g);renderMatch();toast('按「開始」就開始比賽，分數最高的人贏！')});
+function matchRows(){if(!MT)return[];const rows=[{n:myNick()?myNick()+'（你）':'你',me:1,sc:MT.done?MT.sc:null}];remotes.forEach(r=>{const inM=r.mj===MT.id||(r.ms&&r.ms.id===MT.id);if(!inM)return;rows.push({n:r.name||'訪客',sc:r.ms&&r.ms.id===MT.id?r.ms.sc:null})});return rows}
+function renderMatch(){const B=$('#mB');if(!B)return;if(!MT||!$('#game').classList.contains('on')||gCur!==MT.g){B.innerHTML='';return}
+  const rows=matchRows(),left=Math.max(0,Math.ceil((MT.until-Date.now())/1000)),over=left<=0||rows.every(r=>r.sc!==null)&&rows.length>1;
+  const sorted=rows.slice().sort((a,b)=>(b.sc??-1)-(a.sc??-1));
+  B.innerHTML=`<h4>🏁 比賽「${gName(MT.g)}」・${over?'比賽結束':`剩 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`}</h4>`+sorted.map((r,i)=>`<div class="mr ${r.me?'me':''}"><span>${r.sc!==null?['🥇','🥈','🥉'][i]||'　':'⏳'} ${esc(r.n)}</span><b>${r.sc!==null?r.sc+' 分':'比賽中⋯'}</b></div>`).join('')+(rows.length<2?'<p class="note" style="margin:4px 0 0">等朋友加入中⋯</p>':'');
+  if(over&&!MT.end&&MT.done&&rows.length>1){MT.end=true;const top=Math.max(...rows.map(r=>r.sc??-1));if(MT.sc===top&&top>0){coins+=15;renderQ();sfx('fanfare');spawnFx('heart',8);toast('🏆 你贏得比賽了！獎勵 15 金幣')}else toast('比賽結束，下次再加油！')}}
+setInterval(()=>{if(MT){renderMatch();if(Date.now()>MT.until+60000){MT=null;room&&room.presence({mt:null,mj:null}).catch(()=>{});renderMatch()}}matchBtn()},1000);
 function stopGame(){gRun++;gTm.forEach(clearInterval);gTm=[];if(mode==='booth'){mode='walk';setFace('normal');const A=me.userData.P.arms;A.forEach(a=>{a.rotation.x=0;a.rotation.z=0})}}
-function finishGame(c,msg){coins+=c;if(c>0)sfx('coin');renderQ();played.add(gCur);qev('game',gCur);gM.textContent=msg+(c?`，獲得 ${c} 金幣`:'');gS.textContent=gFree?'再玩一次':'再玩一次・5 金幣';gS.style.display=''}
+function finishGame(c,msg){if(MT&&!MT.done&&gCur===MT.g&&Date.now()<MT.until){MT.done=true;MT.sc=c;room&&room.presence({ms:{id:MT.id,sc:c}}).catch(()=>{});setTimeout(renderMatch,50)}coins+=c;if(c>0)sfx('coin');renderQ();played.add(gCur);qev('game',gCur);gM.textContent=msg+(c?`，獲得 ${c} 金幣`:'');gS.textContent=gFree?'再玩一次':'再玩一次・5 金幣';gS.style.display=''}
 const FISH={fish:[]};const newFish=g=>({x:rnd(40,260),y:rnd(40,260),vx:rnd(-50,50),vy:rnd(-50,50),gold:!!g,caught:false,t:rnd(0,6)});
 function drawFish(tap){const c=$('#fc');if(!c)return;const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#2a1f4a';g.fillRect(0,0,300,300);
   const gr=g.createRadialGradient(150,140,20,150,150,150);gr.addColorStop(0,'#6ac8ff');gr.addColorStop(1,'#1e5fa8');g.fillStyle=gr;g.beginPath();g.arc(150,150,145,0,7);g.fill();g.lineWidth=8;g.strokeStyle='#4a8ef0';g.stroke();
@@ -1807,7 +1831,7 @@ function updRemote(p){const pr=p.presence||{};if(!Number.isFinite(pr.x)||!Number
   if(r.first){r.g.position.set(r.tx,r.ty,r.tz);r.g.rotation.y=r.tr;r.first=false}
   const lk=JSON.stringify(pr.lk||'');if(lk!==r.lk){r.lk=lk;const L2=lookUnpack(pr.lk);r.body=L2.body||'q';applyLook(r.g,L2)}
   if(Array.isArray(pr.chat))pr.chat.slice(-5).forEach(c=>{if(!c||!Number.isFinite(c.ts))return;const k=p.peer+':'+c.ts;if(liveSeen.has(k))return;liveSeen.add(k);const t=clean(c.t,80);if(t){if(p.by!==myId)markUnread();liveMsgs.push({id:k,by:p.by,text:t,t:c.ts,live:1});liveMsgs=liveMsgs.slice(-60);chatDirty=true}});
-  if(pr.say&&Number.isFinite(pr.st)&&pr.st!==r.st){const fresh=!r.st&&Date.now()-pr.st>8000;r.st=pr.st;const t=clean(pr.say,40);if(t&&!fresh)remoteSay(r,t)}}
+  remoteMatch(r,pr,p.peer);if(pr.say&&Number.isFinite(pr.st)&&pr.st!==r.st){const fresh=!r.st&&Date.now()-pr.st>8000;r.st=pr.st;const t=clean(pr.say,40);if(t&&!fresh)remoteSay(r,t)}}
 function dropRemote(peer){const r=remotes.get(peer);if(!r)return;scene.remove(r.g);remotes.delete(peer)}
 async function resolveNames(){if(!usr)return;const ids=[...new Set([...remotes.values()].map(r=>r.by).concat(msgs.map(m=>m.by),liveMsgs.map(m=>m.by)).filter(x=>typeof x==='string'))];if(!ids.length)return;
   let ps={};try{ps=await usr.profiles(ids)||{}}catch(_){}remotes.forEach(r=>{const n=clean((r.by&&ps[r.by]&&ps[r.by].name)||'',12)||'訪客';if(n!==r.name){r.name=n;setSprite(r.tag,n,'#e8e0ff','#3a2a5c')}});NAMEC.ps=ps;renderChat()}
@@ -1980,7 +2004,7 @@ function drawTV(now){if(!tvOn())return;const c=$('#tvC'),g=c.getContext('2d'),t=
 const GUIDE_INIT=1;
 const GUIDE=[['基本操作',['左下角的搖桿控制走路；電腦也可以用 WASD 或方向鍵。','拖曳畫面可以轉鏡頭，雙指縮放或右邊的 ＋／－ 可以拉近拉遠。','走到攤位、設施或物品旁邊，畫面下方會出現按鈕，按下去就能互動。','左上角的「美食區、遊樂區、遊樂設施、我家」可以直接傳送過去；點一下「夜市小鎮」標題可以把面板收起來。']],
  ['金幣和體力',['吃東西、玩遊戲、坐設施都要花金幣；沒錢就去小吃攤打工。','走路、玩遊戲會用掉體力；吃東西、回家睡覺、泡澡、坐沙發可以恢復。']],
- ['地圖',['中央：大聖誕樹廣場。北邊：美食區和福德宮。東邊：夜市遊戲、服飾攤、吊酒瓶。東北邊：電子遊樂場（投籃機、夾娃娃機、扭蛋機）。','南邊：旋轉木馬、卡丁車、咖啡杯、摩天輪、海盜船、鞋子專賣、聖誕市集。','西邊：家具行、童書區、KTV、柑仔店、停車場；再往西走一段路就是你的家。','中央廣場是夜市大聖誕樹，樹前有聖誕抽獎投遞桶和公告欄。旋轉木馬在南邊的遊樂設施區。']],
+ ['地圖',['中央：大聖誕樹廣場。北邊：美食區和福德宮。東邊：夜市遊戲、服飾攤、吊酒瓶。東北邊：電子遊樂場廣場（投籃機、夾娃娃機、扭蛋機、拍大頭貼、章魚燒）。','南邊：旋轉木馬、卡丁車、咖啡杯、摩天輪、海盜船、鞋子專賣、聖誕市集。','西邊：家具行、童書區、KTV、柑仔店、停車場；再往西走一段路就是你的家。','中央廣場是夜市大聖誕樹，樹前有聖誕抽獎投遞桶和公告欄。旋轉木馬在南邊的遊樂設施區。']],
  ['每日任務和隱藏關卡',['按「今日任務」展開清單，每天 8 個任務，完成有金幣；全部完成可以馬上換一批。','清單最下面有「隱藏關卡」：招財貓、設施挑戰、拼圖隱藏關⋯⋯慢慢探索就會發現。']],
  ['打工',['在小吃攤按「打工」。客人會排隊，頭上會顯示要點什麼，照著選好再按「出餐」。','做對越多薪水越高；讓客人等太久，他就會走掉。']],
  ['遊樂設施挑戰',['每種設施都有挑戰關卡，看畫面下方的黃色按鈕，例如旋轉木馬要在金環出現時按「抓金環」。']],
@@ -1998,7 +2022,7 @@ const HOSTED=!!window.HOSTED;
 if(HOSTED){$('#nickW').style.display='';try{$('#nickI').value=localStorage.getItem('nm-nick')||''}catch(_){}
   $('#go').addEventListener('click',async()=>{const n=($('#nickI').value||'').replace(/[<>]/g,'').trim().slice(0,12);try{localStorage.setItem('nm-nick',n)}catch(_){}try{const u=await window.claude.use('user');if(u&&u.setName)await u.setName(n);const id=await u.id();$('#pidN').style.display='';$('#pidN').textContent='玩家編號：'+id}catch(_){}});
   $('#cmtB').style.display='none';setInterval(()=>{try{resolveNames()}catch(_){}},20000);
-  GUIDE[GUIDE.length-1]=['存檔和朋友',['進度會自動存在這台裝置；換手機或電腦時，打開背包用「存檔代碼」搬過去。','打開同一個網址的人都會在同一個夜市，不用登入；開頭填的暱稱會顯示在你頭上。','按「留言」可以即時聊天，也會保存在留言板上，之後來的人看得到。']];
+  GUIDE[GUIDE.length-1]=['存檔和朋友',['進度會自動存在這台裝置；換手機或電腦時，打開背包用「存檔代碼」搬過去。','打開同一個網址的人都會在同一個夜市，不用登入；開頭填的暱稱會顯示在你頭上。','按「留言」可以即時聊天，也會保存在留言板上，之後來的人看得到；有新訊息時留言按鈕會出現紅點。','點左上角「線上 N 人」可以看到每個人在哪裡，按「去找他」直接走到朋友旁邊。']];GUIDE.splice(GUIDE.length-1,0,['和朋友比賽',['有朋友在線上時，打開投籃機、射氣球、打彈珠、撈金魚、套圈圈、吊酒瓶或麻將，會出現「邀請線上朋友一起比賽」。','朋友畫面上方會跳出邀請，按「加入比賽」就會打開同一個遊戲。2 分 30 秒內每人玩一局，分數最高的人多拿 15 金幣。']]);
   const gi=GUIDE.findIndex(g=>g[0]==='聖誕抽獎活動');if(gi>=0)GUIDE[gi][1][1]='到中央大聖誕樹前的投遞桶留下名字，把抽獎券投進去，會直接登記到抽獎名單。'}
 
 function checkStreak(){const d=todayS();if(STK.last===d)return;const y=new Date();y.setDate(y.getDate()-1);const ys=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;STK.n=STK.last===ys?STK.n+1:1;STK.last=d;
