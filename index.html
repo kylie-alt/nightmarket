@@ -67,6 +67,9 @@ button:disabled{opacity:.45;cursor:default}
 .disco{position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 0deg,rgba(255,74,216,.12),rgba(74,216,255,.12),rgba(255,210,58,.12),rgba(255,74,216,.12));animation:spin 4s linear infinite;mix-blend-mode:screen}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tk{margin-top:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.08)}.tk code{display:block;word-break:break-all;font-size:12px;opacity:.85;margin:4px 0}
+.evb{text-align:left}.evb .es{margin:10px 0;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.08)}.evb h3{margin:0 0 6px;color:#ffc94a;font-size:17px}.evb p{margin:4px 0;font-size:14.5px;line-height:1.55}
+.evb .days{display:flex;gap:10px;justify-content:center;margin:8px 0 4px}.evb .dy{width:62px;padding:8px 0;border-radius:14px;text-align:center;background:rgba(255,255,255,.1);font-size:13px;font-weight:800}.evb .dy i{display:block;font-style:normal;font-size:24px;line-height:1.2}.evb .dy.on{background:#2f9a5a}.evb .dy.gift{outline:2px dashed #ffc94a}
+.evb .tk{display:inline-block;margin:2px 4px 0 0;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px}.evb .tk.on{background:#d6455a}
 .gd{text-align:left;padding-bottom:14px}.gd details{margin:6px 0;border-radius:14px;background:rgba(255,255,255,.07)}.gd summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:900;color:#ffc94a;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gd summary::-webkit-details-marker{display:none}.gd summary::after{content:'＋';color:#fff6ea;opacity:.7}.gd details[open] summary::after{content:'－'}.gd details>ul{margin:0;padding:0 14px 10px 30px}
 .box>button[data-close]{position:sticky;bottom:-18px;z-index:2;box-shadow:0 -10px 16px var(--box)}
 .modal.on .xclose{background:rgba(60,40,90,.95)}
@@ -241,6 +244,10 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
 <div id="lboard" class="modal"><div class="box">
   <h2>聖誕抽獎公告欄</h2><div id="lbB"></div>
   <button class="ghost" data-close>關閉</button>
+</div></div>
+<div id="evt" class="modal"><div class="box">
+  <h2>🎄 夜市聖誕活動</h2><div id="evB" class="evb"></div>
+  <div style="position:sticky;bottom:-18px;z-index:2;display:flex;gap:8px;padding:10px 0 4px;background:var(--box);box-shadow:0 -10px 16px var(--box)"><button class="ghost" data-close style="flex:1;margin:0">開始逛夜市</button><button class="act" id="evGo" style="flex:1.4;margin:0">去大聖誕樹投抽獎券</button></div>
 </div></div>
 <div id="guide" class="modal"><div class="box">
   <h2>夜市小鎮・遊戲說明</h2><div id="gdB" class="gd"></div>
@@ -1901,8 +1908,19 @@ if(HOSTED){$('#nickW').style.display='';try{$('#nickI').value=localStorage.getIt
   const gi=GUIDE.findIndex(g=>g[0]==='聖誕抽獎活動');if(gi>=0)GUIDE[gi][1][1]='到中央大聖誕樹前的投遞桶留下名字，把抽獎券投進去，會直接登記到抽獎名單。'}
 
 function checkStreak(){const d=todayS();if(STK.last===d)return;const y=new Date();y.setDate(y.getDate()-1);const ys=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;STK.n=STK.last===ys?STK.n+1:1;STK.last=d;
-  if(STK.n>=3&&!STK.got){STK.got=true;furnOwned.xtree=(furnOwned.xtree||0)+1;setTimeout(()=>{sfx('fanfare');toast('連續來玩 3 天！送你一棵小聖誕樹擺飾，回家按「佈置」就能擺')},3500)}else if(!STK.got)setTimeout(()=>toast(`連續來玩第 ${STK.n} 天！連續 3 天送小聖誕樹擺飾`),3500)}
-$('#go').addEventListener('click',()=>setTimeout(checkStreak,500));$('#wHelp').addEventListener('click',openGuide);
+  if(STK.n>=3&&!STK.got){STK.got=true;STK.justGot=true;furnOwned.xtree=(furnOwned.xtree||0)+1;setTimeout(()=>sfx('fanfare'),900)}}
+function openEvent(){const d=todayS();if(LT.day!==d){LT.day=d;LT.got=[]}const n=Math.min(STK.n||1,3),got=STK.got,now=new Date(),xm=new Date(now.getFullYear(),11,25),left=Math.round((xm-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  const days=[1,2,3].map(i=>`<div class="dy ${i<=n||got?'on':''} ${i===3?'gift':''}"><i>${i===3?'🎄':(i<=n||got?'✓':'·')}</i>第 ${i} 天</div>`).join('');
+  const st=got?(STK.justGot?'<p><b style="color:#7dffb0">恭喜！連續來玩 3 天，小聖誕樹擺飾已經送到你家</b>，回家按「佈置」就能擺上。</p>':'<p>你已經領過小聖誕樹擺飾了，回家按「佈置」可以擺上。</p>'):`<p>你已經連續來玩 <b>${STK.n||1}</b> 天，再 <b>${3-n}</b> 天就能拿到小聖誕樹擺飾！中間斷一天會重新計算喔。</p>`;
+  const cats=[['eat','吃一次美食'],['game','玩一次夜市遊戲'],['quest','完成一個任務']];
+  const tks=cats.map(([k,t])=>`<span class="tk ${LT.got.includes(k)?'on':''}">${LT.got.includes(k)?'✓ ':''}${t}</span>`).join('');
+  const when=left>0?`還有 <b>${left}</b> 天就要開獎`:left===0?'<b>今天開獎！</b>':'已經開獎，結果貼在聖誕樹旁的公告欄';
+  $('#evB').innerHTML=`<div class="es"><h3>連續登入送擺飾</h3><div class="days">${days}</div>${st}</div>
+   <div class="es"><h3>聖誕抽獎・12/25 抽出 3 位幸運兒</h3><p>${when}。</p><p>每天完成下面 3 件事，各送一張抽獎券（一天最多 3 張）：</p><div>${tks}</div>
+   <p style="margin-top:8px">今天已經拿到 <b>${LT.got.length}/3</b> 張，手上還有 <b>${LT.bank}</b> 張沒投。</p><p>拿到後到大聖誕樹前的投遞桶留名字投進去。投越多張，中獎機會越高！</p></div>`;
+  $('#evGo').textContent=LT.bank?`去大聖誕樹投 ${LT.bank} 張抽獎券`:'去看看大聖誕樹';STK.justGot=false;$('#evt').classList.add('on')}
+$('#evGo').addEventListener('click',()=>{$('#evt').classList.remove('on');const b=document.querySelector('[data-z="6"]');if(b)b.click()});
+$('#go').addEventListener('click',()=>setTimeout(()=>{checkStreak();openEvent()},600));$('#wHelp').addEventListener('click',openGuide);
 
 /* ================= KTV 猜歌 ================= */
 const SONGS=[['小星星','C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2'],['兩隻老虎','C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2'],['生日快樂','G4:.75 G4:.25 A4 G4 C5 B4:2 G4:.75 G4:.25 A4 G4 D5 C5:2'],
