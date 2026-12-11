@@ -67,6 +67,9 @@ button:disabled{opacity:.45;cursor:default}
 .disco{position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 0deg,rgba(255,74,216,.12),rgba(74,216,255,.12),rgba(255,210,58,.12),rgba(255,74,216,.12));animation:spin 4s linear infinite;mix-blend-mode:screen}
 @keyframes spin{to{transform:rotate(360deg)}}
 .tk{margin-top:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.08)}.tk code{display:block;word-break:break-all;font-size:12px;opacity:.85;margin:4px 0}
+.gd{text-align:left;padding-bottom:14px}.gd details{margin:6px 0;border-radius:14px;background:rgba(255,255,255,.07)}.gd summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:900;color:#ffc94a;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gd summary::-webkit-details-marker{display:none}.gd summary::after{content:'＋';color:#fff6ea;opacity:.7}.gd details[open] summary::after{content:'－'}.gd details>ul{margin:0;padding:0 14px 10px 30px}
+.box>button[data-close]{position:sticky;bottom:-18px;z-index:2;box-shadow:0 -10px 16px var(--box)}
+.modal.on .xclose{background:rgba(60,40,90,.95)}
 .gd h3{margin:14px 0 4px;color:#ffc94a;font-size:16px}.gd p,.gd li{margin:2px 0;font-size:14.5px;line-height:1.55}.gd ul{padding-left:20px;margin:4px 0}
 .xclose{position:sticky;top:0;float:right;margin:-8px -8px 0 0;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);font-size:22px;font-weight:900;line-height:1;z-index:3}
 </style>
@@ -136,7 +139,7 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
 <style>
 .modal{position:fixed;inset:0;z-index:12;display:none;place-items:center;padding:16px;background:rgba(20,10,40,.55)}
 .modal.on{display:grid}
-.box{width:min(400px,100%);padding:18px;border-radius:22px;background:var(--box);border:2px solid rgba(255,201,74,.6);text-align:center;animation:up .25s ease-out;max-height:92vh;overflow:auto}
+.box{width:min(400px,100%);padding:18px;border-radius:22px;background:var(--box);border:2px solid rgba(255,201,74,.6);text-align:center;animation:up .25s ease-out;max-height:92vh;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
 .box h2{margin:0 0 6px;font-size:24px;font-weight:900;color:var(--gold);line-height:1.15}
 .box p{margin:0 0 12px;color:var(--mute);font-size:15px}
 .big{min-height:48px;padding:0 24px;border-radius:14px;background:linear-gradient(#ff7a5a,#e8402a);font-weight:900;font-size:17px;box-shadow:0 4px 0 #a52412}
@@ -1886,7 +1889,7 @@ const GUIDE=[['基本操作',['左下角的搖桿控制走路；電腦也可以�
  ['我的家',['在家可以睡覺、泡澡、看電視、看繪本。按「佈置」可以擺放在家具行和聖誕市集買的家具。']],
  ['聖誕抽獎活動',['每天吃一次美食、玩一次夜市遊戲、完成一個任務，各送一張抽獎券，一天最多 3 張。','到中央大聖誕樹前的投遞桶留下名字，把抽獎券投進去；沒登入 Claude 的人要把抽獎券代碼傳給主辦人。','12/25 抽出 3 位幸運兒，結果會貼在旁邊的公告欄。','連續 3 天來玩，送一棵小聖誕樹擺飾，可以擺在家裡。']],
  ['存檔和朋友',['進度會自動存在這台裝置；換手機或電腦時，打開背包用「存檔代碼」搬過去。','被邀請、並登入 Claude 的朋友可以同場一起玩、即時聊天；按「留言」可以留言和回覆。']]];
-/*G*/function openGuide(){$('#gdB').innerHTML=GUIDE.map(([h,ps])=>`<h3>${h}</h3><ul>${ps.map(p=>`<li>${p}</li>`).join('')}</ul>`).join('');$('#guide').classList.add('on');qev('guide')}
+/*G*/function openGuide(){$('#gdB').innerHTML='<p class="note" style="text-align:center">點標題可以展開或收起</p>'+GUIDE.map(([h,ps],i)=>`<details${i?'':' open'}><summary>${h}</summary><ul>${ps.map(p=>`<li>${p}</li>`).join('')}</ul></details>`).join('');$('#gdB').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$('#gdB').querySelectorAll('details').forEach(o=>{if(o!==d)o.open=false})}));$('#guide').classList.add('on');qev('guide')}
 $('#helpB').addEventListener('click',openGuide);
 
 /* 獨立網站版（GitHub Pages＋Firebase） */
