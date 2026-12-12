@@ -146,7 +146,7 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
 <div id="flash"></div><div id="night">Zzz⋯</div>
 
 <style>
-.modal{position:fixed;inset:0;z-index:12;display:none;place-items:center;padding:16px;background:rgba(20,10,40,.55)}
+.modal{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);z-index:12;display:none;place-items:center;padding:16px;background:rgba(20,10,40,.55)}
 .modal.on{display:grid}
 .box{width:min(400px,100%);padding:18px;border-radius:22px;background:var(--box);border:2px solid rgba(255,201,74,.6);text-align:center;animation:up .25s ease-out;max-height:92vh;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
 .box h2{margin:0 0 6px;font-size:24px;font-weight:900;color:var(--gold);line-height:1.15}
@@ -267,8 +267,8 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
   <h2>留言板</h2><p id="chatNote" class="note"></p>
   <div class="emo"><button class="chip" data-emo="嗨～">嗨～</button><button class="chip" data-emo="哈哈哈">哈哈哈</button><button class="chip" data-emo="一起去玩！">一起去玩！</button><button class="chip" data-emo="好好吃！">好好吃！</button><button class="chip" data-emo="掰掰～">掰掰～</button></div>
   <button class="act" id="cmtB" style="margin:0 0 10px;background:linear-gradient(#62c894,#3a9a6a);box-shadow:0 4px 0 #24704a">寫一則會保存的留言（大家都看得到、可以回覆）</button>
-  <ul id="chatL"></ul>
   <form id="chatF"><input id="chatI" maxlength="80" placeholder="寫點什麼⋯" autocomplete="off" aria-label="留言內容"><button class="act" type="submit">送出</button></form>
+  <ul id="chatL"></ul>
   <button class="ghost" data-close>關閉</button>
 </div></div>
 <style>
@@ -1459,8 +1459,9 @@ let gCur=null,gRun=0,gTm=[];const gB=$('#gB'),gM=$('#gM'),gS=$('#gS');
 
 const BFR=[{n:'粉紅愛心',bg:['#ffb8d8','#ff7ab0'],ink:'#c8326b',st:'heart'},{n:'聖誕快樂',bg:['#2f8a58','#c81e3a'],ink:'#fff6ea',st:'star'},{n:'星空夜市',bg:['#3a2a7a','#1a1040'],ink:'#ffd23a',st:'spark'}];
 const BOOTH={st:null};let bCam=null;
+function boothFace(){const P=me.position;let d=null,bd=1e9;STALLS.forEach(x=>{if(x.game!=='booth')return;const k=Math.hypot(P.x-x.x,P.z-x.z);if(k<bd){bd=k;d=x}});if(d&&bd<8)me.rotation.y=Math.atan2(P.x-d.x,P.z-d.z)}
 function boothRender(w,h){if(!bCam)bCam=new THREE.PerspectiveCamera(30,1,.1,200);const P=me.position,ry=me.rotation.y;bCam.aspect=renderer.domElement.width/renderer.domElement.height;bCam.updateProjectionMatrix();
-  bCam.position.set(P.x+Math.sin(ry)*7.5,P.y+1.6,P.z+Math.cos(ry)*7.5);bCam.lookAt(P.x,P.y+1.05,P.z);const fog=scene.fog;scene.fog=null;renderer.render(scene,bCam);scene.fog=fog;
+  bCam.position.set(P.x+Math.sin(ry)*7.5,P.y+1.6,P.z+Math.cos(ry)*7.5);bCam.lookAt(P.x,P.y+1.05,P.z);const fog=scene.fog;scene.fog=null;const hid=[];[me,...[...remotes.values()].map(r=>r.g)].forEach(R=>R.traverse(o=>{if(o.isSprite&&o.visible){o.visible=false;hid.push(o)}}));renderer.render(scene,bCam);hid.forEach(o=>o.visible=true);scene.fog=fog;
   const C=renderer.domElement,cw=C.width,ch=C.height,tw=Math.min(cw,ch*w/h),th=tw*h/w;const o=document.createElement('canvas');o.width=w;o.height=h;const g=o.getContext('2d');g.drawImage(C,(cw-tw)/2,(ch-th)/2,tw,th,0,0,w,h);
   const gr=g.createRadialGradient(w/2,h*.45,w*.1,w/2,h*.45,w*.8);gr.addColorStop(0,'rgba(255,240,250,.25)');gr.addColorStop(1,'rgba(255,220,240,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);return o}
 function boothShot(){return boothRender(300,380)}
@@ -1552,7 +1553,7 @@ const GAMES={
  booth:{t:'拍大頭貼',d:'先選一個邊框，按「開始」連拍 4 張！每張倒數 3 秒，會自動換表情和姿勢。站在附近的朋友也會一起入鏡喔',
   build(){gB.innerHTML='<canvas id="bc" class="gc" width="600" height="760"></canvas><div class="ktv-row" id="bfr">'+BFR.map((f,i)=>`<button class="act ${i?'alt':''}" data-bf="${i}" style="flex:1;margin:0 3px;min-height:40px;font-size:14px">${f.n}</button>`).join('')+'</div><div id="bres"></div>';
    BOOTH.st={fr:BOOTH.st?BOOTH.st.fr:0,shots:[],ph:'idle',cd:0,flash:0};$('#bfr').onclick=e=>{const b=e.target.closest('[data-bf]');if(!b||BOOTH.st.ph!=='idle')return;BOOTH.st.fr=+b.dataset.bf;[...$('#bfr').children].forEach((x,i)=>x.classList.toggle('alt',i!==BOOTH.st.fr));sfx('click')};[...$('#bfr').children].forEach((x,i)=>x.classList.toggle('alt',i!==BOOTH.st.fr));
-   const run=gRun;const pv=()=>{if(run!==gRun)return;boothFrame();requestAnimationFrame(pv)};requestAnimationFrame(pv)},
+   boothFace();const run=gRun;const pv=()=>{if(run!==gRun)return;if(BOOTH.st.ph!=='done')boothFace();boothFrame();requestAnimationFrame(pv)};requestAnimationFrame(pv)},
   start(){const run=gRun,st=BOOTH.st;st.ph='shoot';st.shots=[];$('#bfr').style.display='none';$('#bres').innerHTML='';mode='booth';showNear(null);me.rotation.set(0,me.rotation.y,0);
    const POSE=[['happy',[-.3,-.3],[0,0]],['love',[-2.7,-2.7],[0,0]],['wow',[-.2,-2.9],[0,.4]],['happy',[-1.5,-1.5],[.6,-.6]]];let i=0;
    const shoot=()=>{if(run!==gRun)return;if(i>=4){boothDone(run);return}const p=POSE[i];setFace(p[0]);const A=me.userData.P.arms;A[0].rotation.x=p[1][0];A[1].rotation.x=p[1][1];A[0].rotation.z=p[2][0];A[1].rotation.z=p[2][1];
@@ -2119,7 +2120,7 @@ $('#cmtB').addEventListener('click',async()=>{$('#chat').classList.remove('on');
 /* ================= 主迴圈 ================= */
 const clock=new THREE.Clock(),camT=new THREE.Vector3(),camL=new THREE.Vector3(),camLs=new THREE.Vector3(0,1,15),tmp=new THREE.Vector3();let walkPh=0;
 function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));const fixVP=()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0);resize()};window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(fixVP,60))}document.addEventListener('focusout',()=>setTimeout(fixVP,120));window.addEventListener('orientationchange',()=>setTimeout(fixVP,300));
+addEventListener('resize',resize);['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));const isTyping=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')};const vvSet=()=>{const v=window.visualViewport;if(!v)return;const R=document.documentElement.style;R.setProperty('--vvh',v.height+'px');R.setProperty('--vvt',(isTyping()?v.offsetTop:0)+'px')};const fixVP=()=>{vvSet();if(isTyping())return;if(window.scrollY||window.scrollX)window.scrollTo(0,0);resize()};window.addEventListener('scroll',()=>{if(isTyping())return;if(window.scrollY||window.scrollX)window.scrollTo(0,0)});if(window.visualViewport){visualViewport.addEventListener('resize',()=>{vvSet();setTimeout(fixVP,60)});visualViewport.addEventListener('scroll',vvSet)}document.addEventListener('focusin',e=>{setTimeout(()=>{vvSet();const t=e.target;if(t&&t.closest&&t.closest('.box'))try{t.scrollIntoView({block:'center'})}catch(_){}},350)});document.addEventListener('focusout',()=>setTimeout(fixVP,120));window.addEventListener('orientationchange',()=>setTimeout(fixVP,300));
 function zoneOf(x,z){if(inHome)return 3;if(Math.hypot(x,z)<9)return 6;if(z<-10.5&&Math.abs(x)<14)return 0;if(x>10.5&&Math.abs(z)<14)return 1;if(z>10)return 2;if(x<-10.5)return 4;return 5}
 function updZone(){const zn=zoneOf(me.position.x,me.position.z);if(zn===zoneNow)return;const first=zoneNow<0;zoneNow=zn;
   document.querySelectorAll('#zones button').forEach(b=>b.classList.toggle('on',+b.dataset.z===zn));
