@@ -390,7 +390,7 @@ const ITEMS={
  crown:{c:'hat',n:'公主皇冠',p:40,col:'#f0c040'},bunny:{c:'hat',n:'兔耳髮箍',p:20,col:'#ffd0e0'},chef:{c:'hat',n:'小廚師帽',p:25,col:'#f4f4fa'},flower:{c:'hat',n:'花圈',p:22,col:'#ff8ab8'},
  heart:{c:'glasses',n:'愛心眼鏡',p:18,col:'#ff3a6a'},
  stripe:{c:'top',n:'海軍條紋衫',p:28,col:'#2a4a8a'},dress:{c:'top',n:'蓬蓬洋裝',p:40,col:'#ff8ab8'},overall:{c:'top',n:'吊帶褲',p:35,col:'#4a7ac0'},
- wing:{c:'bag',n:'天使翅膀',p:45,col:'#f4f4fa'},santa:{c:'hat',n:'聖誕帽',p:15,col:'#d62828'},
+ wing:{c:'bag',n:'天使翅膀',p:45,col:'#f4f4fa'},santa:{c:'hat',n:'聖誕帽',p:15,col:'#d62828'},antler:{c:'hat',n:'麋鹿角髮箍',p:18,col:'#a0642a'},witch:{c:'hat',n:'小魔女帽',p:30,col:'#3a2a5c'},phones:{c:'hat',n:'粉紅耳機',p:28,col:'#ff6fa8'},
  sneaker:{c:'shoes',n:'小白鞋',p:20,col:'#f4f4fa'},canvas:{c:'shoes',n:'紅色帆布鞋',p:22,col:'#e8452c'},boots:{c:'shoes',n:'黃色雨靴',p:25,col:'#ffd23a'},slipper:{c:'shoes',n:'藍白拖',p:10,col:'#4a8ef0'},leather:{c:'shoes',n:'小皮鞋',p:28,col:'#6a3a1a'},light:{c:'shoes',n:'閃光球鞋',p:40,col:'#ff5ad8'}};
 const SNACK={yakult:['養樂多',5,8],guai:['乖乖',8,10],egg:['茶葉蛋',10,12],pudding:['布丁',12,12],onigiri:['御飯糰',15,15],noodle:['泡麵',18,20],
  cola:['可樂',10,10],wmelon:['冬瓜茶',8,8],sports:['運動飲料',12,12],ramune:['彈珠汽水',12,10],popsicle:['紅豆冰棒',10,10],icebar:['巧克力雪糕',15,12]};
@@ -689,7 +689,7 @@ function shophouse(x,z,ry,col,txt){const g=new THREE.Group();g.position.set(x,0,
 
 /* ================= 角色 ================= */
 const CAP=(r,l)=>gk('cap'+[r,l],()=>new THREE.CapsuleGeometry(r,l,6,14));
-const CG={torso:CAP(.3,.24),zip:new THREE.BoxGeometry(.03,.5,.02),hood:new THREE.TorusGeometry(.2,.07,8,16),
+const CG={antB:new THREE.CylinderGeometry(.03,.04,.3,6),antS:new THREE.CylinderGeometry(.022,.028,.16,6),witchC:new THREE.ConeGeometry(.3,.62,16),witchB:new THREE.CylinderGeometry(.5,.5,.03,24),phoneE:new THREE.CylinderGeometry(.1,.1,.08,16),phoneA:new THREE.TorusGeometry(.34,.03,6,24,PI),torso:CAP(.3,.24),zip:new THREE.BoxGeometry(.03,.5,.02),hood:new THREE.TorusGeometry(.2,.07,8,16),
  arm:CAP(.08,.26),hand:new THREE.SphereGeometry(.095,10,8),leg:CAP(.1,.12),shoe:new THREE.SphereGeometry(.12,10,8),
  head:new THREE.SphereGeometry(.38,24,18),face:new THREE.PlaneGeometry(.46,.34),cap:new THREE.SphereGeometry(.405,24,16,0,PI*2,0,PI/2.05),fringe:new THREE.SphereGeometry(.41,20,10,PI*.08,PI*.84,PI*.3,PI*.16),
  pony:new THREE.SphereGeometry(.16,12,10),tail:CAP(.1,.25),bun:new THREE.SphereGeometry(.17,12,10),long:rgeo(.76,.62,.24,.1),
@@ -743,6 +743,9 @@ function makeChar(L,faceM,parent){const g=new THREE.Group(),P={},q=new THREE.Gro
   P.h_straw=grp(head);add(CG.strawB,0xe0c07a,0,.2,0,P.h_straw);add(CG.strawC,0xe0c07a,0,.33,0,P.h_straw);add(CG.band,0xe8452c,0,.25,0,P.h_straw);
   P.h_cat=grp(head);[-1,1].forEach(s=>{add(CG.ear,0x4a3a50,s*.2,.38,0,P.h_cat).rotation.z=-s*.35;add(CG.earIn,0xff9ac0,s*.2,.37,.05,P.h_cat).rotation.z=-s*.35});
   P.h_bow=grp(head);P.h_bow.position.set(.22,.3,.1);P.h_bow.rotation.z=-.4;[-1,1].forEach(s=>add(CG.bow,0xff6fa8,s*.11,0,0,P.h_bow).scale.set(1,.65,.5));add(CG.knot,0xe8457a,0,0,0,P.h_bow);
+  P.h_antler=grp(head);add(CG.hband,0x8a5a34,0,.02,0,P.h_antler);[-1,1].forEach(s=>{const a=add(CG.antB,0xa0642a,s*.18,.46,0,P.h_antler);a.rotation.z=-s*.35;const b=add(CG.antS,0xa0642a,s*.3,.56,0,P.h_antler);b.rotation.z=-s*1.1;const c=add(CG.antS,0xa0642a,s*.2,.62,0,P.h_antler);c.rotation.z=s*.3;add(CG.pom,0xd62828,0,.0,.28,P.h_antler).scale.setScalar(.45)});
+  P.h_witch=grp(head);add(CG.witchB,0x3a2a5c,0,.3,0,P.h_witch);{const c=add(CG.witchC,0x3a2a5c,.04,.6,-.02,P.h_witch);c.rotation.z=-.2}add(CG.band,0xffd23a,0,.34,0,P.h_witch);add(CG.gem,0xffd23a,0,.36,.3,P.h_witch);
+  P.h_phones=grp(head);{const a=add(CG.phoneA,0x2a2230,0,.05,0,P.h_phones);a.rotation.y=PI/2;[-1,1].forEach(s=>{const e=add(CG.phoneE,0xff6fa8,s*.33,.0,0,P.h_phones);e.rotation.z=PI/2})}
   P.h_santa=grp(head);{const c=add(CG.santaC,0xd62828,.06,.55,-.04,P.h_santa);c.rotation.z=-.35;const t=add(CG.santaT,0xffffff,0,.28,0,P.h_santa);t.rotation.x=PI/2;add(CG.pom,0xffffff,.26,.78,-.04,P.h_santa)}
   P.h_crown=grp(head);add(CG.crownB,0xf0c040,0,.36,0,P.h_crown);for(let i=0;i<7;i++){const a=i/7*PI*2;add(CG.spike,0xf0c040,Math.sin(a)*.24,.48,Math.cos(a)*.24,P.h_crown);if(i%2===0)add(CG.gem,[0xff3a6a,0x4ab0ff,0x62c894][i%3],Math.sin(a)*.25,.36,Math.cos(a)*.25,P.h_crown)}
   P.h_bunny=grp(head);add(CG.hband,0xff8ab8,0,.02,0,P.h_bunny);[-1,1].forEach(s=>{const e=add(CG.bunE,0xfff6ea,s*.14,.58,-.02,P.h_bunny);e.scale.set(.75,2.4,.5);e.rotation.z=-s*.18;const i2=add(CG.bunE,0xffb0c8,s*.14,.58,.025,P.h_bunny);i2.scale.set(.42,1.9,.3);i2.rotation.z=-s*.18});
@@ -755,9 +758,9 @@ function makeChar(L,faceM,parent){const g=new THREE.Group(),P={},q=new THREE.Gro
   P.b_cross=grp(q);add(CG.strap,0x8a5a2b,0,.62,.29,P.b_cross).rotation.z=.75;add(CG.pouch,0xc8874a,.27,.36,.2,P.b_cross);
   P.b_bear=grp(q);add(CG.pack,0x9a6a40,0,.66,-.36,P.b_bear);[-1,1].forEach(s=>add(CG.pEar,0x9a6a40,s*.17,.93,-.36,P.b_bear));add(CG.snout,0xe8c89a,0,.6,-.5,P.b_bear);
   g.userData={P,head,skinM,hairM,topM,pantM,shoeM,soleM,base:new THREE.Color(L.skin),ph:Math.random()*6,qroot:q};applyLook(g,L);(parent||W).add(g);return g}
-function applyLook(g,L){const u=g.userData,P=u.P;if(L.body!==undefined)setTimeout(()=>applyBody(g,L.body),0);u.skinM.color.set(L.skin);u.base.set(L.skin);u.hairM.color.set(L.hair);u.topM.color.set(L.topColor);u.pantM.color.set(L.pants);
+function applyLook(g,L){const u=g.userData,P=u.P;u.lookNow={...L};if(u.mini)setTimeout(()=>miniTint(g,u.lookNow),0);if(L.body!==undefined)setTimeout(()=>applyBody(g,L.body),0);u.skinM.color.set(L.skin);u.base.set(L.skin);u.hairM.color.set(L.hair);u.topM.color.set(L.topColor);u.pantM.color.set(L.pants);
   P.pony.visible=L.style==='pony';P.bun.visible=L.style==='bun';P.long.visible=L.style==='long';
-  ['cap','beanie','straw','cat','bow','crown','bunny','chef','flower','santa'].forEach(k=>P['h_'+k].visible=L.hat===k);
+  ['cap','beanie','straw','cat','bow','crown','bunny','chef','flower','santa','antler','witch','phones'].forEach(k=>P['h_'+k].visible=L.hat===k);
   {const SH={sneaker:['#fbfbff','#c8c8d8'],canvas:['#e8452c','#fff6ea'],boots:['#ffd23a','#e0a010'],slipper:['#4a8ef0','#fff6ea'],leather:['#6a3a1a','#2a1a14'],light:['#ffffff','#ff5ad8']}[L.shoes]||['#4a3040','#fff6ea'];u.shoeM.color.set(SH[0]);u.soleM.color.set(SH[1]);u.soleM.emissive=new THREE.Color(L.shoes==='light'?'#ff3ad0':'#000000');u.soleM.emissiveIntensity=L.shoes==='light'?1.2:0;
    P.shoe.forEach(m=>m.scale.set(1,L.shoes==='slipper'?.32:.7,1.3));P.boot.forEach(m=>m.visible=L.shoes==='boots')}['sun','round','heart'].forEach(k=>P['g_'+k].visible=L.glasses===k);['cross','bear','wing'].forEach(k=>P['b_'+k].visible=L.bag===k);
   const tm=L.top==='aloha'?ALOHA:L.top==='stripe'?STRIPE:u.topM;P.torso.material=tm;P.arms.forEach(a=>a.userData.sl.material=tm);P.hood.visible=P.zip.visible=L.top==='hoodie';P.skirt.visible=L.top==='dress';P.ovr.visible=L.top==='overall';P.collar.visible=L.top!=='hoodie';applyBody(g,L.body||'q')}
@@ -1374,7 +1377,7 @@ function renderSheet(){const B=$('#sB');
      +(Object.keys(FURN_META).some(id=>freeOf(id)>0)?'':'<p class="empty">倉庫裡沒有家具了，可以到西邊的家具行買新的。</p>')
      +`<div class="og" style="margin-top:12px"><b>擴建房間（目前 ${HR} 間，最多 ${HRMAX} 間）</b>${HR<HRMAX?`<p class="note">每間要 100 金幣，加上 3 個遊戲攤位的小贈品（你有 ${prizeCount()} 個）。新房間會接在客廳右邊。</p><button class="act" data-room ${coins>=100&&prizeCount()>=3?'':'disabled'}>擴建一間房間</button>`:'<p class="note">房間已經全部蓋好了！</p>'}</div>`;return}
   setTimeout(()=>{const ke=document.getElementById('kerr');if(ke)ke.textContent=KAY.err?'（錯誤：'+KAY.err+'）':''},0);
-  B.innerHTML=(KAY.state==='loading'?'<div class="og"><b>角色外型</b><p class="note">騎士、法師等角色載入中，請稍等幾秒⋯</p></div>':KAY.state==='fail'?'<div class="og"><b>角色外型</b><p class="note">角色載入失敗，請重新整理再試一次。</p><p class="note" id="kerr"></p></div>':'')+`<div class="og"><b>精緻角色</b><div class="mgrid">${MININ.map((n,i)=>`<button class="mth ${look.body==='m_'+n?'sel':''}" data-k="body" data-v="m_${n}" style="background-position:${i/(MININ.length-1)*100}% 0" aria-label="${MINIL[i]}"><span>${MINIL[i]}</span></button>`).join('')}</div></div>`+chipRow('其他角色','body',[['q','Q版'],...(KAY.chars.length?KAY.names.map(n=>[n,KN[n]]):[])])+(isMiniB(look.body)?'<p class="note">精緻角色可以戴帽子、眼鏡和背包；髮型、衣服和鞋子是角色本來的造型，換成「Q版」才能自己搭。</p>':KN[look.body]?'<p class="note">騎士、法師這些角色不能換配件，換回「Q版」就能繼續搭配。</p>':'')+chipRow('髮型','style',STYLES)+swRow('髮色','hair',HAIRC)+swRow('膚色','skin',SKINC)+chipRow('上衣','top',[['tee','T恤'],...ownedOf('top')])+swRow('上衣顏色（花襯衫除外）','topColor',TOPC)+swRow('褲子','pants',PANTC)
+  B.innerHTML=(KAY.state==='loading'?'<div class="og"><b>角色外型</b><p class="note">騎士、法師等角色載入中，請稍等幾秒⋯</p></div>':KAY.state==='fail'?'<div class="og"><b>角色外型</b><p class="note">角色載入失敗，請重新整理再試一次。</p><p class="note" id="kerr"></p></div>':'')+`<div class="og"><b>精緻角色</b><div class="mgrid">${MININ.map((n,i)=>`<button class="mth ${look.body==='m_'+n?'sel':''}" data-k="body" data-v="m_${n}" style="background-position:${i/(MININ.length-1)*100}% 0" aria-label="${MINIL[i]}"><span>${MINIL[i]}</span></button>`).join('')}</div></div>`+chipRow('其他角色','body',[['q','Q版'],...(KAY.chars.length?KAY.names.map(n=>[n,KN[n]]):[])])+(isMiniB(look.body)?chipRow('精緻角色的衣服顏色','mtint',[['','角色原本的顏色'],['1','用下面選的顏色']])+'<p class="note">選「用下面選的顏色」後，下面的髮色、上衣顏色、褲子和鞋子都會套用到精緻角色；帽子、眼鏡和背包也能戴。</p>':KN[look.body]?'<p class="note">騎士、法師這些角色不能換配件，換回「Q版」就能繼續搭配。</p>':'')+chipRow('髮型','style',STYLES)+swRow('髮色','hair',HAIRC)+swRow('膚色','skin',SKINC)+chipRow('上衣','top',[['tee','T恤'],...ownedOf('top')])+swRow('上衣顏色（花襯衫除外）','topColor',TOPC)+swRow('褲子','pants',PANTC)
    +chipRow('帽子・髮飾','hat',[['','不戴'],...ownedOf('hat')])+chipRow('眼鏡','glasses',[['','不戴'],...ownedOf('glasses')])+chipRow('包包','bag',[['','不背'],...ownedOf('bag')])+chipRow('鞋子','shoes',[['','原本的鞋'],...ownedOf('shoes')])
    +'<p class="note">想要更多帽子、衣服和包包？到東邊遊樂區的服飾攤逛逛；鞋子在南邊的鞋子專賣。</p>'}
 $('#sB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1886,8 +1889,8 @@ $('#reset').addEventListener('click',async()=>{if(!resetArm){resetArm=true;$('#r
 /* ================= 多人連線與留言板 ================= */
 let myChat=[],liveMsgs=[];const liveSeen=new Set();let room=null,usr=null,myId=null,dbB=null,canWrite=null,isOwnerV=false,msgs=[],lastPres='',lastPresT=0,myMoving=false;const remotes=new Map(),seenMsg=new Set(),T0=Date.now();
 const clean=(t,n)=>String(t||'').replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g,'').trim().slice(0,n);
-const lookPack=()=>[look.skin,look.hair,look.style,look.top,look.topColor,look.pants,look.hat||'',look.glasses||'',look.bag||'',look.body||'q',look.shoes||''];
-function lookUnpack(a){const L={...randLook(),hat:null,glasses:null,bag:null,shoes:null,top:'tee'};if(!Array.isArray(a))return L;const[sk,ha,st,tp,tc,pa,ht,gl,bg,bd,sh]=a;if(KN[bd]||isMiniB(bd))L.body=bd;
+const lookPack=()=>[look.skin,look.hair,look.style,look.top,look.topColor,look.pants,look.hat||'',look.glasses||'',look.bag||'',look.body||'q',look.shoes||'',look.mtint||''];
+function lookUnpack(a){const L={...randLook(),hat:null,glasses:null,bag:null,shoes:null,top:'tee'};if(!Array.isArray(a))return L;const[sk,ha,st,tp,tc,pa,ht,gl,bg,bd,sh,mt]=a;if(KN[bd]||isMiniB(bd))L.body=bd;L.mtint=mt==='1'?'1':'';
   if(HEX.test(sk||''))L.skin=sk;if(HEX.test(ha||''))L.hair=ha;if(STYLES.some(([k])=>k===st))L.style=st;if(HEX.test(tc||''))L.topColor=tc;if(HEX.test(pa||''))L.pants=pa;
   const ok=(id,c)=>id&&ITEMS[id]&&ITEMS[id].c===c;if(ok(tp,'top'))L.top=tp;if(ok(ht,'hat'))L.hat=ht;if(ok(gl,'glasses'))L.glasses=gl;if(ok(bg,'bag'))L.bag=bg;if(ok(sh,'shoes'))L.shoes=sh;return L}
 function textSprite(txt,bg,fg,w=256,h=64,fs=30){const[c,g]=canv(w,h);g.fillStyle=bg;rr(g,4,4,w-8,h-14,(h-14)/2);g.fill();g.beginPath();g.moveTo(w/2-9,h-10);g.lineTo(w/2,h-1);g.lineTo(w/2+9,h-10);g.fill();
@@ -1970,10 +1973,34 @@ function miniAttach(g,n){const u=g.userData,src=MINI.src[n],o=SkeletonUtils.clon
   const B={};['leg-left','leg-right','arm-left','arm-right','head','torso'].forEach(k=>B[k]=o.getObjectByName(k));const m={o,B,moved:[]};u.mini=m;MINIS.add(g);
   if(B.head){const hold=new THREE.Object3D();hold.position.set(0,.19,.002);hold.scale.setScalar(.6);B.head.add(hold);m.hold=hold}
   const P=u.P;Object.keys(P).forEach(k=>{if(!/^(h|g)_/.test(k)||!P[k]||!P[k].isObject3D)return;const grp2=P[k];m.moved.push([grp2,grp2.parent]);if(m.hold)m.hold.add(grp2)});
-  const bodyH=new THREE.Object3D();bodyH.scale.setScalar(1/sc);bodyH.position.set(0,-.05/sc,.02/sc);o.add(bodyH);m.bodyH=bodyH;Object.keys(P).forEach(k=>{if(!/^b_/.test(k)||!P[k]||!P[k].isObject3D)return;const grp2=P[k];m.moved.push([grp2,grp2.parent]);bodyH.add(grp2)})}
+  const bodyH=new THREE.Object3D();bodyH.scale.setScalar(1/sc);bodyH.position.set(0,-.05/sc,.02/sc);o.add(bodyH);m.bodyH=bodyH;Object.keys(P).forEach(k=>{if(!/^b_/.test(k)||!P[k]||!P[k].isObject3D)return;const grp2=P[k];m.moved.push([grp2,grp2.parent]);bodyH.add(grp2)});if(u.lookNow)setTimeout(()=>miniTint(g,u.lookNow),0)}
+
+/* 精緻角色換色：上衣、褲子、鞋子、頭髮 */
+function miniCls(n){const src=MINI.src[n];if(!src)return null;if(src.userData.cls)return src.userData.cls;const out={};let img=null,id=null;
+  src.traverse(o=>{if(!o.isSkinnedMesh)return;if(!img&&o.material.map){img=o.material.map.image;const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);id=x.getImageData(0,0,c.width,c.height)}});
+  if(!id)return null;const W=id.width,Hh=id.height,CW=W/16,CH=Hh/4;const cellOf=(u,v)=>{const px=clamp(Math.floor(u*W),0,W-1),py=clamp(Math.floor(v*Hh),0,Hh-1);return Math.floor(py/CH)*16+Math.floor(px/CW)};
+  const lum=c=>{const px=(c%16)*CW+CW/2|0,py=(Math.floor(c/16))*CH+CH/2|0,i=(py*W+px)*4;return .3*id.data[i]+.59*id.data[i+1]+.11*id.data[i+2]};
+  const meshes={};src.traverse(o=>{if(o.isSkinnedMesh)meshes[o.name]=o});const hm=meshes['head-mesh'],bm=meshes['body-mesh'];if(!hm||!bm)return null;
+  const info=m=>{const g=m.geometry,uv=g.attributes.uv,p=g.attributes.position,nm=g.attributes.normal,j=g.attributes.skinIndex,w=g.attributes.skinWeight,bones=m.skeleton.bones;const N=uv.count,cell=new Int16Array(N),bn=[],ys=new Float32Array(N),nz=new Float32Array(N);
+    for(let i=0;i<N;i++){cell[i]=cellOf(uv.getX(i),uv.getY(i));ys[i]=p.getY(i);nz[i]=nm?nm.getZ(i):0;let bi=0,bw=-1;const GC=['getX','getY','getZ','getW'];for(let k=0;k<4;k++){const ww=w[GC[k]](i);if(ww>bw){bw=ww;bi=j[GC[k]](i)}}bn.push((bones[bi]&&bones[bi].name)||'')}return{cell,bn,ys,nz,N}};
+  const H=info(hm),Bd=info(bm);let hy0=1e9,hy1=-1e9;for(let i=0;i<H.N;i++){hy0=Math.min(hy0,H.ys[i]);hy1=Math.max(hy1,H.ys[i])}
+  const inB=new Set(Bd.cell);let ti=0;for(let i=1;i<H.N;i++)if(H.ys[i]>H.ys[ti])ti=i;const topC=H.cell[ti];let skin;
+  if(inB.has(topC)&&Math.floor(topC/16)===2)skin=topC;else{const cnt={};for(let i=0;i<H.N;i++){const c=H.cell[i];if(c===topC)continue;const L=lum(c);if(L<40||L>235)continue;cnt[c]=(cnt[c]||0)+(H.nz[i]>.5?3:1)*(inB.has(c)?2:1)}skin=+(Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0]||[topC])[0]}
+  const hg=new Uint8Array(H.N);for(let i=0;i<H.N;i++){const c=H.cell[i],L=lum(c);if(c!==skin&&L<235&&!(H.nz[i]>.45&&H.ys[i]<hy0+(hy1-hy0)*.62)&&(L>45||H.ys[i]>hy0+(hy1-hy0)*.55||H.nz[i]<-.2))hg[i]=4}
+  let ly0=1e9,ly1=-1e9;for(let i=0;i<Bd.N;i++)if(/leg/.test(Bd.bn[i])){ly0=Math.min(ly0,Bd.ys[i]);ly1=Math.max(ly1,Bd.ys[i])}
+  const bg=new Uint8Array(Bd.N);for(let i=0;i<Bd.N;i++){const c=Bd.cell[i];if(c===skin)continue;const b=Bd.bn[i];if(/leg/.test(b))bg[i]=Bd.ys[i]<ly0+(ly1-ly0)*.22?3:2;else if(/torso|arm|root/.test(b))bg[i]=1}
+  src.userData.cls=out;out.W=W;out.Hh=Hh;out.CW=CW;out.CH=CH;out['head-mesh']={g:hg,cell:H.cell};out['body-mesh']={g:bg,cell:Bd.cell};return out}
+function miniTint(g,L){const u=g.userData,m=u.mini;if(!m)return;const n=(L.body||'').slice(2),cls=miniCls(n);if(!cls)return;const on=L.mtint==='1';
+  m.o.traverse(o=>{if(!o.isSkinnedMesh)return;if(!o.userData.orig)o.userData.orig={geo:o.geometry,mat:o.material};if(!on){o.geometry=o.userData.orig.geo;o.material=o.userData.orig.mat;return}
+    const C=cls[o.name];if(!C)return;if(!m.tex){const im=o.userData.orig.mat.map.image,cv=document.createElement('canvas');cv.width=cls.W;cv.height=cls.Hh;m.cv=cv;m.tex=new THREE.CanvasTexture(cv);m.tex.flipY=false;m.tex.encoding=THREE.LinearEncoding;m.tex.magFilter=THREE.NearestFilter;m.img=im}
+    if(!o.userData.tgeo){const ng=o.userData.orig.geo.clone(),uv=ng.attributes.uv;const W=cls.W,CW=cls.CW;for(let i=0;i<uv.count;i++){const k=C.g[i];if(!k)continue;const c=C.cell[i],fr=clamp((uv.getX(i)*W-(c%16)*CW)/CW,0,1);uv.setXY(i,((k-1)*CW+fr*CW)/W,(cls.CH*.5)/cls.Hh)}uv.needsUpdate=true;o.userData.tgeo=ng}
+    o.geometry=o.userData.tgeo;if(!o.userData.tmat){o.userData.tmat=o.userData.orig.mat.clone();o.userData.tmat.map=m.tex}o.material=o.userData.tmat});
+  if(!on||!m.cv)return;const x=m.cv.getContext('2d');x.drawImage(m.img,0,0);const SH={sneaker:'#f4f4fa',canvas:'#e8452c',boots:'#ffd23a',slipper:'#4a8ef0',leather:'#6a3a1a',light:'#ff5ad8'};
+  [L.topColor,L.pants,SH[L.shoes]||'#3a3040',L.hair].forEach((col,k)=>{const gr=x.createLinearGradient(k*cls.CW,0,(k+1)*cls.CW,0);gr.addColorStop(0,shade(col,.18));gr.addColorStop(1,shade(col,-.22));x.fillStyle=gr;x.fillRect(k*cls.CW,0,cls.CW,cls.CH)});m.tex.needsUpdate=true}
 function miniDetach(g){const u=g.userData,m=u.mini;if(!m)return;m.moved.forEach(([grp2,par])=>par.add(grp2));g.remove(m.o);u.mini=null;MINIS.delete(g)}
 function miniSync(){MINIS.forEach(g=>{const u=g.userData,m=u.mini,P=u.P;if(!m||!P)return;const B=m.B;
   if(B['leg-left']){B['leg-left'].rotation.x=-P.legs[0].rotation.x;B['leg-right'].rotation.x=-P.legs[1].rotation.x}
+  if(B.head){const sw=P.legs[0].rotation.x;B.head.rotation.z=sw*.12;B.head.rotation.x=Math.abs(sw)*.05}if(B.torso)B.torso.rotation.y=P.legs[0].rotation.x*.1;
   if(B['arm-left']){B['arm-left'].rotation.x=-P.arms[0].rotation.x;B['arm-right'].rotation.x=-P.arms[1].rotation.x;B['arm-left'].rotation.z=-1.2+P.arms[0].rotation.z;B['arm-right'].rotation.z=1.2+P.arms[1].rotation.z}})}
 function kayTick(g,mv,dt){const k=g.userData.kay;if(!k)return;const a=k.userData;a.w+=((mv?1:0)-a.w)*Math.min(1,dt*8);a.walk.setEffectiveWeight(a.w);a.idle.setEffectiveWeight(1-a.w);a.mixer.update(dt)}
 function kayInst(i,clip){const src=KAY.chars[i%KAY.chars.length];const o=SkeletonUtils.clone(src);const b=new THREE.Box3().setFromObject(src);o.scale.setScalar(1.9/Math.max(.1,b.max.y-b.min.y));
