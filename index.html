@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,viewport-fit=cover,user-scalable=no">
 <title>夜市小鎮</title>
 <meta name="claude:search" content="一個可以在手機上玩的 3D 台灣夜市小鎮遊戲，開放式地圖有美食區、遊樂區、住宅區和遊樂設施廣場，可以轉視角和縮放。點小吃選辣度香菜，角色會有表情；到服飾攤買衣服配件換裝；付費玩射氣球、打彈珠、套圈圈、麻將對對碰，沒錢就到小吃攤打工；坐旋轉木馬、搖搖車、開卡丁車；回家睡覺恢復體力、買家具佈置房間。風格類似可愛的休閒探索小鎮遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
    LAYOUT: 左上鎮名、金幣體力、分區；右上工具；左下搖桿；右下互動 */
 :root{color-scheme:dark;--panel:rgba(58,40,92,.78);--lan:#ff5a4a;--gold:#ffc94a;--ink:#fff6ea;--mute:#d8ccf2;--box:#3a2a5c}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;}body{position:fixed;inset:0;width:100%;}html,body{background:#2a2350;color:var(--ink);font:16px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;}input,textarea,select{font-size:16px!important}body{position:fixed;inset:0;width:100%;}html,body{background:#2a2350;color:var(--ink);font:16px/1.4 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
@@ -2119,7 +2119,7 @@ $('#cmtB').addEventListener('click',async()=>{$('#chat').classList.remove('on');
 /* ================= 主迴圈 ================= */
 const clock=new THREE.Clock(),camT=new THREE.Vector3(),camL=new THREE.Vector3(),camLs=new THREE.Vector3(0,1,15),tmp=new THREE.Vector3();let walkPh=0;
 function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);const fixVP=()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0);resize()};window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(fixVP,60))}document.addEventListener('focusout',()=>setTimeout(fixVP,120));window.addEventListener('orientationchange',()=>setTimeout(fixVP,300));
+addEventListener('resize',resize);['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));const fixVP=()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0);resize()};window.addEventListener('scroll',()=>{if(window.scrollY||window.scrollX)window.scrollTo(0,0)});if(window.visualViewport){visualViewport.addEventListener('resize',()=>setTimeout(fixVP,60))}document.addEventListener('focusout',()=>setTimeout(fixVP,120));window.addEventListener('orientationchange',()=>setTimeout(fixVP,300));
 function zoneOf(x,z){if(inHome)return 3;if(Math.hypot(x,z)<9)return 6;if(z<-10.5&&Math.abs(x)<14)return 0;if(x>10.5&&Math.abs(z)<14)return 1;if(z>10)return 2;if(x<-10.5)return 4;return 5}
 function updZone(){const zn=zoneOf(me.position.x,me.position.z);if(zn===zoneNow)return;const first=zoneNow<0;zoneNow=zn;
   document.querySelectorAll('#zones button').forEach(b=>b.classList.toggle('on',+b.dataset.z===zn));
