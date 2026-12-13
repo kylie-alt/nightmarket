@@ -82,6 +82,7 @@ button:disabled{opacity:.45;cursor:default}
 .ltk{padding:8px 10px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px}
 .carL{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:6px 0;border-radius:14px;background:rgba(255,255,255,.08)}.carL.on{outline:2px solid #ffd23a}.carL b{display:block}.carL small{opacity:.75}.carL .act{width:auto;margin:0;padding:0 14px;min-height:38px;font-size:14px}
 .csw{display:inline-block;width:34px;height:34px;margin:3px;border-radius:50%;border:3px solid rgba(255,255,255,.3)}.csw.on{border-color:#ffd23a}
+body.deco .sheet{max-height:36vh}body.deco .sheet.mini{max-height:none}body.deco .sheet.mini #sB{display:none}body.deco #town{transform:scale(.8);transform-origin:top left}
 .gd{text-align:left;padding-bottom:14px}.gd details{margin:6px 0;border-radius:14px;background:rgba(255,255,255,.07)}.gd summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:900;color:#ffc94a;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gd summary::-webkit-details-marker{display:none}.gd summary::after{content:'＋';color:#fff6ea;opacity:.7}.gd details[open] summary::after{content:'－'}.gd details>ul{margin:0;padding:0 14px 10px 30px}
 .box>button[data-close]{position:sticky;bottom:-18px;z-index:2;box-shadow:0 -10px 16px var(--box)}
 .modal.on .xclose{background:rgba(60,40,90,.95)}
@@ -211,7 +212,7 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
   <button class="ghost" data-close>關閉</button></div></div>
 <div id="photo" class="modal"><div class="box"><div class="pol"><img id="pimg" alt="夜市照片"><span>夜市小鎮・今晚的回憶</span></div><button class="ghost" data-close>收進背包</button></div></div>
 <div id="order" class="modal"><div class="box"><h2 id="oT"></h2><p id="oL"></p><div id="oO"></div><div class="row2" style="justify-content:center;flex-wrap:wrap"><button class="big" id="oBuy"></button><button class="big" id="oTake" style="background:linear-gradient(#8a6ae8,#6a48d0);box-shadow:0 4px 0 #3f2a8a"></button></div><button class="ghost" data-close>不用了</button></div></div>
-<div id="sheet" class="sheet"><div class="sh"><b id="sT"></b><button class="ghost" id="sX">完成</button></div><div id="sB"></div></div>
+<div id="sheet" class="sheet"><div class="sh"><b id="sT"></b><button class="ghost" id="sMin" style="display:none">收起 ▼</button><button class="ghost" id="sX">完成</button></div><div id="sB"></div></div>
 
 <style>
 #gB{margin:6px 0 12px}
@@ -1164,7 +1165,7 @@ const placed=[];
 function placeFurn(id,x,z,rot){const g=new THREE.Group();g.position.set(HX+x,0,z);g.rotation.y=rot;H.add(g);FURN[id](g);g.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=true}o.userData.furn=g});
   const p={id,x,z,rot,g};g.userData.item=p;placed.push(p);rebuildHome();return p}
 function rebuildHome(){COLH.length=0;roomCols();placed.forEach(p=>{if(FR[p.id])colC(HX+p.x,p.z,FR[p.id],COLH)});
-  TARGETS_H.length=0;TARGETS_H.push({kind:'exit',x:HX+3.6,z:4.2,r:1.3});if(HR>=4){TARGETS_H.push({kind:'stairs',to:3,x:HX-3,z:-.6,r:1.4});TARGETS_H.push({kind:'stairs',to:0,x:HX+RDEF[3].x-3,z:-.6,r:1.4})}placed.filter(p=>!BEDS.has(p.id)).forEach(p=>{const fr=FR[p.id]||.4;TARGETS_H.push({kind:'furn',p,x:HX+p.x+Math.sin(p.rot)*fr*.3,z:p.z+Math.cos(p.rot)*fr*.3,r:fr+1.35,pad:fr})});placed.filter(p=>BEDS.has(p.id)).forEach(p=>TARGETS_H.push({kind:'bed',p,x:HX+p.x+Math.sin(p.rot)*1.6,z:p.z+Math.cos(p.rot)*1.6,r:1.4}))}
+  TARGETS_H.length=0;TARGETS_H.push({kind:'exit',x:HX+3.6,z:4.2,r:1.3});placed.filter(p=>!BEDS.has(p.id)).forEach(p=>{const fr=FR[p.id]||.4;TARGETS_H.push({kind:'furn',p,x:HX+p.x+Math.sin(p.rot)*fr*.3,z:p.z+Math.cos(p.rot)*fr*.3,r:fr+1.35,pad:fr})});placed.filter(p=>BEDS.has(p.id)).forEach(p=>TARGETS_H.push({kind:'bed',p,x:HX+p.x+Math.sin(p.rot)*1.6,z:p.z+Math.cos(p.rot)*1.6,r:1.4}))}
 
 /* ===== 擴建房間（客廳、東邊、後面、二樓） ===== */
 let HR=1;const HRMAX=4,RW=10.4,HALF=5.2;
@@ -1196,7 +1197,9 @@ function buildShell(){if(shellG)H.remove(shellG);shellG=new THREE.Group();H.add(
     if(i===0&&HR>=4)stairs(g,cx-4.3,cz-2.6,false);if(r.f===1)stairs(g,cx-4.3,cz-2.6,true)});
   FLNOW=-1}
 function stairs(g,x,z,down){for(let k=0;k<7;k++){rb(1.5,.32*(k+1),.5,.04,0xc8925e,x,.16*(k+1),z+1.6-k*.5,g)}rb(.08,1.2,3.6,.03,0xfff6ea,x+.78,1.6,z+.1,g);
-  const sg=sign(down?'下樓':'上二樓','#d97706',1.3,.4,x+1.3,.08,z+2.4,0,g);sg.rotation.x=-PI/2;SHCOL.push([x,z,.8,1.8])}
+  const sg=sign(down?'走上去下樓':'走上去到二樓','#d97706',1.6,.4,x+1.5,.08,z+2.4,0,g);sg.rotation.x=-PI/2;SHCOL.push([x+.95,z+.1,.08,1.8])}
+let stairCD=0;function stairTick(dt){stairCD-=dt;if(!inHome||mode!=='walk'||HR<4){if(inHome&&me.position.y>0&&mode==='walk')me.position.y=0;return}const P=me.position;let on=-1;[0,3].forEach(i=>{const D=RDEF[i],sx=HX+D.x-4.3,sz=D.z-2.6;if(Math.abs(P.x-sx)<.8&&P.z<sz+1.9&&P.z>sz-1.6)on=i});
+  if(on<0){if(P.y>0)P.y=0;return}const D=RDEF[on],sz=D.z-2.6,k=clamp((sz+1.9-P.z)/3.4,0,1);P.y=on===0?k*2.2:0;if(k>.92&&stairCD<=0){stairCD=1.5;const T=RDEF[on===0?3:0];sfx('door');P.set(HX+T.x-4.3+1.7,0,T.z-2.6+2.6);me.rotation.y=PI*.6;homeVis(true);toast(on===0?'到二樓了！':'回到一樓客廳')}}
 function homeFix(p,hv){let x=p.x,z=p.z;if(hv!==2&&x>HALF+.1){const k=clamp(Math.round(x/RW),1,3),D=RDEF[k];x=x-k*RW+D.x;z=z+D.z}if(roomAt(x,z,4.3)<0){const r=roomAt(x,z,6);const D=RDEF[r>=0?r:0];x=clamp(x,D.x-4.3,D.x+4.3);z=clamp(z,D.z-4.3,D.z+4.3)}return[x,z]}
 function roomCols(){SHCOL.forEach(c=>colB(c[0],c[1],c[2],c[3],COLH))}
 function curFloor(){const r=roomAt(me.position.x-HX,me.position.z,HALF+.5);return r>=0?RDEF[r].f:0}
@@ -1210,6 +1213,7 @@ function prizeCount(){return Object.entries(bag).filter(([k,v])=>k.startsWith('p
 function buyRoom(){if(HR>=HRMAX){toast('家裡已經最大了！');return}if(coins<100){toast('金幣不夠，擴建一間房間要 100 金幣');return}if(prizeCount()<3){toast('還需要 3 個遊戲攤位的小贈品（娃娃、小鴨、皮球等）');return}
   coins-=100;let need=3;Object.keys(bag).filter(k=>k.startsWith('p_')&&k!=='p_cat'&&k!=='p_mic').sort((a,b)=>bag[b]-bag[a]).forEach(k=>{while(need>0&&bag[k]>0){bag[k]--;need--;if(!bag[k])delete bag[k]}});
   HR++;buildRooms();rebuildHome();renderQ();sfx('fanfare');spawnFx('heart',10);toast(`擴建完成！多了一間「${ROOMN[HR-1]}」，${['','從客廳右邊的門走過去','從客廳後面的門走過去','走客廳角落的樓梯上二樓'][HR-1]}`);renderSheet()}
+$('#sMin').addEventListener('click',()=>{const m=$('#sheet').classList.toggle('mini');$('#sMin').textContent=m?'展開 ▲':'收起 ▼';sfx('click')});
 buildShell();const TARGETS_H=[];placeFurn('bed',-3.6,-3.4,0);placeFurn('rug',-.5,-.5,0);placeFurn('plant',-4.3,-1.4,0);
 
 /* ================= 玩家 ================= */
@@ -1390,9 +1394,9 @@ function endWork(){if(!work)return;const w=work,pay2=10+w.ok*5+(w.served-w.ok);w
 
 /* 衣櫃、商店、家具行、佈置 */
 let sheetKind=null,sheetStall=null;
-function openSheet(kind,d){if(mode!=='walk')return;sheetKind=kind;if(kind==='deco'){const r=roomAt(me.position.x-HX,me.position.z,HALF+.5);decoRoom=r>=0?r:0}sheetStall=d;mode=kind==='deco'?'deco':'closet';document.body.classList.add('cl');showNear(null);
+function openSheet(kind,d){if(mode!=='walk')return;sheetKind=kind;document.body.classList.toggle('deco',kind==='deco');$('#sheet').classList.remove('mini');$('#sMin').style.display=kind==='deco'?'':'none';$('#sMin').textContent='收起 ▼';if(kind==='deco'){const r=roomAt(me.position.x-HX,me.position.z,HALF+.5);decoRoom=r>=0?r:0}sheetStall=d;mode=kind==='deco'?'deco':'closet';document.body.classList.add('cl');showNear(null);
   $('#sT').textContent={shop:d&&d.n,furn:'家具行',xmas:'聖誕市集',store:'柑仔店',fridge:'我的冰箱',closet:'我的衣櫃',deco:'佈置我的家',toy:'玩具店',books:'童書區',myBooks:'我的書櫃',karts:'選一台卡丁車'}[kind];renderSheet();$('#sheet').classList.add('on')}
-function closeSheet(){$('#sheet').classList.remove('on');document.body.classList.remove('cl');mode='walk';decoSel=null;selRing.visible=false}
+function closeSheet(){$('#sheet').classList.remove('on','mini');document.body.classList.remove('deco');document.body.classList.remove('cl');mode='walk';decoSel=null;selRing.visible=false}
 $('#sX').addEventListener('click',closeSheet);
 const chipRow=(t,k,opts)=>`<div class="og"><b>${t}</b><div class="opt">${opts.map(([v,n])=>`<button class="chip ${(look[k]||'')===v?'sel':''}" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
 const swRow=(t,k,cs)=>`<div class="og"><b>${t}</b><div class="opt">${cs.map(c=>`<button class="sw ${look[k]===c?'sel':''}" style="background:${c}" data-k="${k}" data-v="${c}" aria-label="${t}"></button>`).join('')}</div></div>`;
@@ -2375,7 +2379,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   if(mode==='carousel'){HORSES[0].getWorldPosition(tmp);P.set(tmp.x,tmp.y+1,tmp.z);me.rotation.set(0,CR.rotation.y+HORSES[0].parent.rotation.y,0);rideT-=dt;if(rideT<=0)endRide()}
   if(mode==='kiddie'){const b=rideCar.b;b.rotation.x=Math.sin(t*7)*.09;b.position.y=.3+Math.abs(Math.sin(t*7))*.06;P.set(rideCar.g.position.x,b.position.y+rideCar.seat-.3,rideCar.g.position.z-.15);me.rotation.set(b.rotation.x,0,0);rideT-=dt;if(rideT<=0)endRide()}
   if(mode==='work'&&work)workTick(dt);wcTick(dt);trashTick(dt);if((__tb0+=dt)>1){__tb0=0;if(trash)renderQ();meltTick()}
-  challengeTick(dt);treeFx(dt);if(inHome)homeVis();barTick(dt);miniSync();
+  challengeTick(dt);treeFx(dt);if(inHome)homeVis();stairTick(dt);barTick(dt);miniSync();
   if(mode==='sitf'&&sitP&&sitP.id==='bath'){stamina=Math.min(100,stamina+2*dt);bathT-=dt;if(bathT<=0){bathT=.35;spawnFx('bubble',2)}}
   if(mode==='sitf'){stamina=Math.min(100,stamina+2*dt);sitAcc+=dt;if(sitAcc>.5){sitAcc=0;renderQ()}}
   if(W.visible||mode==='rideX'){const rc=R2&&R2.kind==='cups';CT.rotation.y+=dt*(rc?1:.4);CUPL.forEach((c,i)=>c.rotation.y+=dt*(rc?2.4*(1+Math.min(40,R2.spin||0)*.09):.8)*(i%2?1:-1));WG.rotation.z+=dt*PI*2/28;placeGonds();
@@ -2419,7 +2423,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   else if(mode==='closet'||(mode==='walk'&&faceT>0)||mode==='sleep'&&false){const dd=mode==='closet'?10:5.8;camT.set(P.x+syw*dd,mode==='closet'?2.6:2.7,P.z+cyw*dd);camL.set(P.x,mode==='closet'?-.35:1.45,P.z)}
   else if(mode==='carousel'||mode==='kiddie'){camT.set(P.x+syw*4.6,P.y+2.2,P.z+cyw*4.6);camL.set(P.x,P.y+.9,P.z);k=4}
   else if(mode==='rideX'&&R2){if(R2.kind==='cups'){camT.set(P.x+syw*5.2,P.y+3,P.z+cyw*5.2);camL.set(P.x,P.y+.8,P.z);k=4}else if(R2.kind==='wheel'){camT.set(P.x-1.2,P.y+2.1,P.z+4.4);camL.set(P.x,P.y+.9,P.z);k=6}else{camT.set(P.x+syw*8+2,P.y+3.4,P.z+cyw*8);camL.set(P.x,P.y+.8,P.z);k=4}}
-  else if(mode==='deco'){const DR=RDEF[decoRoom]||RDEF[0],d=camS.dist+9,pc=Math.max(camS.pitch,.75),ox=HX+DR.x,oz=DR.z;camT.set(ox+syw*Math.cos(pc)*d,Math.sin(pc)*d,oz+cyw*Math.cos(pc)*d);camL.set(ox,0,oz)}
+  else if(mode==='deco'){const DR=RDEF[decoRoom]||RDEF[0],d=camS.dist+9,pc=Math.max(camS.pitch,.75),sh=$('#sheet').classList.contains('mini')?0:3.2,ox=HX+DR.x+syw*sh,oz=DR.z+cyw*sh;camT.set(ox+syw*Math.cos(pc)*d,Math.sin(pc)*d,oz+cyw*Math.cos(pc)*d);camL.set(ox,0,oz)}
   else{camT.set(P.x+syw*cp*camS.dist,P.y+1+spch*camS.dist,P.z+cyw*cp*camS.dist);camL.set(P.x,P.y+1.1,P.z)}
   cam.position.lerp(camT,Math.min(1,dt*k));camLs.lerp(camL,Math.min(1,dt*7));cam.lookAt(camLs);
   SUN.position.set(P.x+10,26,P.z+14);SUN.target.position.set(P.x,0,P.z);
