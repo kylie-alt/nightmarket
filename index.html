@@ -80,6 +80,8 @@ button:disabled{opacity:.45;cursor:default}
 #scB .card .res{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:900;color:#7a2a10}#scB .card .res b{display:block;font-size:44px;line-height:1.1}#scB .card canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .lball{display:inline-grid;place-items:center;width:34px;height:34px;margin:2px;border-radius:50%;background:#fff6ea;color:#3a2a5c;font-weight:900;border:0;font-size:15px}.lball.on{background:#ffd23a;box-shadow:0 0 0 3px #ff8a3a inset}.lball.hit{background:#62c894;color:#fff}
 .ltk{padding:8px 10px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px}
+.carL{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:6px 0;border-radius:14px;background:rgba(255,255,255,.08)}.carL.on{outline:2px solid #ffd23a}.carL b{display:block}.carL small{opacity:.75}.carL .act{width:auto;margin:0;padding:0 14px;min-height:38px;font-size:14px}
+.csw{display:inline-block;width:34px;height:34px;margin:3px;border-radius:50%;border:3px solid rgba(255,255,255,.3)}.csw.on{border-color:#ffd23a}
 .gd{text-align:left;padding-bottom:14px}.gd details{margin:6px 0;border-radius:14px;background:rgba(255,255,255,.07)}.gd summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:900;color:#ffc94a;font-size:16px;display:flex;justify-content:space-between;align-items:center}.gd summary::-webkit-details-marker{display:none}.gd summary::after{content:'＋';color:#fff6ea;opacity:.7}.gd details[open] summary::after{content:'－'}.gd details>ul{margin:0;padding:0 14px 10px 30px}
 .box>button[data-close]{position:sticky;bottom:-18px;z-index:2;box-shadow:0 -10px 16px var(--box)}
 .modal.on .xclose{background:rgba(60,40,90,.95)}
@@ -266,6 +268,9 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
 <div id="scr" class="modal"><div class="box"><h2>🎰 彩券行</h2>
   <div class="ktv-row" id="scTab"><button class="act" data-st="s" style="flex:1;margin:0 3px">刮刮樂</button><button class="act alt" data-st="l" style="flex:1;margin:0 3px">樂透</button></div>
   <div id="scB"></div><button class="ghost" data-close>離開</button></div></div>
+<div id="carS" class="modal"><div class="box"><h2>🚗 汽車展示中心</h2><canvas id="carPv" width="600" height="300" style="width:100%;border-radius:16px;background:linear-gradient(#3a2a7a,#7a5bd6)"></canvas>
+  <div class="ktv-row" id="carTab"><button class="act" data-ct="buy" style="flex:1;margin:0 3px">買車</button><button class="act alt" data-ct="mod" style="flex:1;margin:0 3px">改裝</button><button class="act alt" data-ct="plate" style="flex:1;margin:0 3px">車牌</button></div>
+  <div id="carB" style="text-align:left;margin-top:8px"></div><button class="ghost" data-close>離開</button></div></div>
 <div id="guide" class="modal"><div class="box">
   <h2>夜市小鎮・遊戲說明</h2><div id="gdB" class="gd"></div>
   <button class="ghost" data-close>我知道了</button>
@@ -807,6 +812,7 @@ const STALLS=[
  {n:'拍大頭貼',t:'game',game:'booth',c:'#ec4899',line:'選個可愛的邊框，跟朋友一起拍 4 連拍！',x:33,z:-22,ry:0},
  {n:'章魚燒',t:'food',k:'takoyaki',c:'#b45309',line:'外酥內嫩，柴魚片在上面跳舞喔！',pc:0xc8743a,x:6.4,z:-53,ry:-PI/2},
  {n:'棉花糖',t:'food',k:'cotton',c:'#ec4899',line:'軟綿綿的雲朵，要什麼顏色都可以！',pc:0xffb8d8,x:-6.4,z:-53,ry:PI/2},
+ {n:'汽車展示中心',t:'cars',c:'#0f766e',line:'歡迎參觀！買新車、改裝、自選車牌都在這裡！',x:-55,z:7.2,ry:PI},
  {n:'彩券行',t:'scratch',c:'#dc2626',line:'刮刮樂一張 100，最大獎 1000 金幣！樂透一張 80，每週一三五晚上 8 點開獎！'},
  {n:'玩具店',t:'toy',c:'#2563eb',line:'小火車、機器人、搖搖木馬，買回家擺著玩！'}];
 [-15,-23,-31,-39].forEach((z,i)=>{Object.assign(STALLS[i*2],{x:-6.4,z,ry:PI/2});Object.assign(STALLS[i*2+1],{x:6.4,z,ry:-PI/2})});
@@ -1003,7 +1009,7 @@ for(let i=0;i<5;i++){const z=-6+i*3;sph(.38,0x4a9a6a,-35.3,.3,z).scale.y=.8;for(
 
 
 /* 把家搬到離夜市遠一點的西邊 */
-const HDX=-40;for(let i=YK0[0];i<W.children.length;i++)W.children[i].position.x+=HDX;for(let i=YK0[1];i<COLW.length;i++)COLW[i].x+=HDX;for(let i=YK0[2];i<TARGETS.length;i++)TARGETS[i].x+=HDX;Object.values(VEH).forEach(v=>v.home[0]+=HDX);
+const HDX=-40;for(let i=YK0[0];i<W.children.length;i++)W.children[i].position.x+=HDX;for(let i=YK0[1];i<COLW.length;i++)COLW[i].x+=HDX;for(let i=YK0[2];i<TARGETS.length;i++)TARGETS[i].x+=HDX;Object.values(VEH).forEach(v=>v.home[0]+=HDX);setTimeout(applyCar,0);
 /* 回家的路：家門口 → 往東 → 往北 → 停車場西邊入口 */
 road(-55,0,16,5);road(-50,-11,5,26.6);road(-48,-21.8,8.2,5);
 for(let x=-60;x<-48;x+=3)box(1.4,.01,.16,new THREE.MeshBasicMaterial({color:0xffe08a}),x,.03,0);
@@ -1300,7 +1306,7 @@ function showNear(t){target=t;if(!t){near.classList.remove('on');return}near.cla
   const Wd=near.querySelector('.who'),L=near.querySelector('.line'),A=$('#act'),B=$('#act2');B.style.display='none';
   if(t.kind==='stall'){const d=t.d;Wd.textContent=d.n+' 老闆';L.textContent=smelly&&d.t==='food'?'（捏鼻子）什麼味道好臭⋯先去把垃圾丟掉啦！':d.line;
     if(d.t==='food'){A.textContent=`點一份・${FOOD[d.k].p} 金幣`;B.style.display='';B.textContent='幫忙打工（體力 -25）'}
-    else if(d.t==='shop'||d.t==='furn'||d.t==='xmas'||d.t==='toy')A.textContent='看看商品';else if(d.t==='scratch')A.textContent='買刮刮樂・樂透';else if(d.t==='books')A.textContent='看看繪本';else A.textContent=d.game==='puzzle'?`玩第 ${puzzleLv+1} 關・5 金幣`:'玩一局・5 金幣'}
+    else if(d.t==='shop'||d.t==='furn'||d.t==='xmas'||d.t==='toy')A.textContent='看看商品';else if(d.t==='scratch')A.textContent='買刮刮樂・樂透';else if(d.t==='cars')A.textContent='看車・改裝';else if(d.t==='books')A.textContent='看看繪本';else A.textContent=d.game==='puzzle'?`玩第 ${puzzleLv+1} 關・5 金幣`:'玩一局・5 金幣'}
   else if(t.kind==='carousel'){Wd.textContent='旋轉木馬';L.textContent='音樂響起，轉呀轉～';A.textContent='坐上去・8 金幣'}
   else if(t.kind==='kiddie'){Wd.textContent=t.car.name;L.textContent='投幣就會搖搖搖！';A.textContent='投幣搖搖車・5 金幣'}
   else if(t.kind==='kart'){Wd.textContent='卡丁車場';L.textContent='有 4 台不同造型的車可以選！';A.textContent='選一台車・12 金幣（一場 3 圈）'}
@@ -1326,7 +1332,7 @@ function showNear(t){target=t;if(!t){near.classList.remove('on');return}near.cla
   else if(t.kind==='bed'){Wd.textContent=NAMES[t.p.id]||'小床';L.textContent='睡一覺，體力回滿';A.textContent='睡覺休息'}
   else{Wd.textContent='福德宮';L.textContent='逛到最北邊了，來拜拜祈個福吧';A.textContent='拜拜祈福'}}
 function act(which){const t=target;if(!t||mode!=='walk')return;
-  if(t.kind==='stall'){const d=t.d;if(which===2){startWork(d);return}if(d.t==='food')openOrder(d);else if(d.t==='shop')openSheet('shop',d);else if(d.t==='furn')openSheet('furn',d);else if(d.t==='xmas')openSheet('xmas',d);else if(d.t==='toy')openSheet('toy',d);else if(d.t==='scratch')openScratch();else if(d.t==='books')openSheet('books',d);else openGame(d.game)}
+  if(t.kind==='stall'){const d=t.d;if(which===2){startWork(d);return}if(d.t==='food')openOrder(d);else if(d.t==='shop')openSheet('shop',d);else if(d.t==='furn')openSheet('furn',d);else if(d.t==='xmas')openSheet('xmas',d);else if(d.t==='toy')openSheet('toy',d);else if(d.t==='scratch')openScratch();else if(d.t==='cars')openCars();else if(d.t==='books')openSheet('books',d);else openGame(d.game)}
   else if(t.kind==='temple'){if(QR.ids.includes('temple')&&QR.done.includes('temple'))toast('已經拜過囉，生意興隆！');else{say('祈求平安順利～',2000);setFace('happy');setTimeout(()=>setFace('normal'),2000);setProg('temple',1)}}
   else if(t.kind==='kart')openSheet('karts');else if(t.kind==='furn')furnAct(t.p);
   else if(t.kind==='veh')driveStart(t.v);else if(t.kind==='ktv')openKTV();else if(t.kind==='lotto')openLotto();else if(t.kind==='stairs'){const D=RDEF[t.to];sfx('door');me.position.set(HX+D.x-2.6,0,D.z+.6);me.rotation.y=PI*.75;camS.yaw=PI/4;homeVis(true);showNear(null);toast(t.to===3?'上二樓了！':'回到一樓客廳')}else if(t.kind==='santa')santaGift();else if(t.kind==='gbox')takeGbox(t);else if(t.kind==='lboard')openBoard();else if(t.kind==='trash')throwTrash();else if(t.kind==='cat')findCat(t);else if(t.kind==='paybooth')payLot();else if(t.kind==='gacha')gacha();else if(t.kind==='store')openSheet('store',t);
@@ -1648,6 +1654,60 @@ function scBuy(){if(SC&&!SC.done)return;if(!pay(100))return;SC={p:scDraw(),n:0,d
 function scCheck(){const c=$('#scC');if(!c||!SC||SC.done)return;const d=c.getContext('2d').getImageData(0,0,600,380).data;let clr=0,n=0;for(let i=3;i<d.length;i+=64){n++;if(d[i]<20)clr++}if(clr/n>.5)scReveal(false)}
 function scReveal(all){if(!SC||SC.done)return;SC.done=true;const c=$('#scC');if(c){const g=c.getContext('2d');g.globalCompositeOperation='destination-out';g.fillRect(0,0,600,380)}const p=SC.p;if(p[0]){coins+=p[0];renderQ();sfx('fanfare');spawnFx('heart',p[0]>=300?14:6);toast(`🎉 刮中${p[2]}！+${p[0]} 金幣`)}else{sfx('click');toast('謝謝捐款～下次再試試手氣！')}
   $('#scBuy').disabled=false;$('#scBuy').textContent='再買一張・100 金幣';$('#scAll').disabled=true}
+
+/* ===== 汽車展示中心：買車、改裝、車牌 ===== */
+const CARM={conv:{n:'小鎮汽車・小敞篷',p:0,max:15,d:'家裡原本的那台，輕巧好開'},sedan:{n:'夜光汽車・都會轎車',p:300,max:16,d:'四門轎車，穩穩開最舒服'},beetle:{n:'圓圓汽車・復古金龜',p:350,max:14,d:'圓滾滾超可愛的復古造型'},suv:{n:'山貓汽車・家庭休旅',p:450,max:15,d:'空間大，全家出遊都坐得下'},jeep:{n:'野狼汽車・越野吉普',p:500,max:16,d:'大輪胎加防滾架，超有冒險感'},sports:{n:'閃電汽車・超跑',p:800,max:21,d:'低趴車身，全鎮最快的車'}};
+const CARC=['#7ab8e8','#e8452c','#ffd23a','#2f9a5a','#f4f4fa','#2a2230','#ff8ad8','#7a5bd6','#ff9a2a','#5ad8d0'];
+const CAR={m:'conv',c:'#7ab8e8',w:'basic',s:false,n:null,p:'NM-0001',own:new Set(['conv']),mods:new Set()};let carTab='buy';
+function plateTex(t){const[c,g]=canv(256,64);g.fillStyle='#fff6ea';g.fillRect(0,0,256,64);g.strokeStyle='#2a2230';g.lineWidth=6;g.strokeRect(3,3,250,58);g.fillStyle='#2a2230';g.font=`900 40px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,34);const tx=new THREE.CanvasTexture(c);return new THREE.MeshBasicMaterial({map:tx})}
+function buildCar(g,C){while(g.children.length)g.remove(g.children[0]);const col=parseInt(C.c.slice(1),16),dark=0x2a1f30,glass=new THREE.MeshStandardMaterial({color:0xbfe6ff,roughness:.15,transparent:true,opacity:.55});const m=C.m;let wr=.33,wx=[1,-1.05],wz=.85,hy=.7;
+  if(m==='conv'){rb(3.4,.75,1.7,.32,col,0,.62,0,g);rb(1.5,.12,1.45,.05,0x3a3050,-.4,1.0,0,g);rb(.28,.55,1.4,.1,0xff8aa8,-.85,1.22,0,g);const ws=box(.06,.5,1.5,glass,.62,1.22,0,g);ws.rotation.z=.45}
+  else if(m==='sedan'){rb(3.6,.7,1.7,.25,col,0,.6,0,g);rb(1.9,.65,1.55,.25,col,-.15,1.25,0,g);box(1.7,.45,1.58,glass,-.15,1.27,0,g);rb(1.95,.08,1.6,.04,col,-.15,1.58,0,g)}
+  else if(m==='beetle'){const b=sph(1,col,0,.75,0,g);b.scale.set(1.75,.75,.9);const t=sph(.9,col,-.15,1.1,0,g);t.scale.set(1.05,.65,.82);const w=sph(.8,glass.color.getHex(),-.15,1.12,0,g);w.material=glass;w.scale.set(.95,.55,.84)}
+  else if(m==='suv'){rb(3.7,.9,1.85,.25,col,0,.75,0,g);rb(2.6,.75,1.75,.2,col,-.35,1.55,0,g);box(2.5,.5,1.78,glass,-.35,1.58,0,g);rb(2.4,.08,1.6,.03,0x3a3050,-.35,1.98,0,g);wr=.4;hy=.85}
+  else if(m==='jeep'){rb(3.4,.85,1.8,.12,col,0,.85,0,g);[-1,1].forEach(z=>{rb(.08,.9,.08,.03,0x2a2230,-.6,1.7,z*.8,g);rb(.08,.9,.08,.03,0x2a2230,.5,1.7,z*.8,g)});rb(1.2,.08,1.7,.03,0x2a2230,-.05,2.15,0,g);const ws=box(.06,.55,1.7,glass,.9,1.55,0,g);const sp=cyl(.42,.42,.25,dark,-1.85,1,0,g,16);sp.rotation.z=PI/2;wr=.45;hy=.95}
+  else if(m==='sports'){rb(3.9,.5,1.9,.22,col,0,.45,0,g);rb(1.6,.4,1.5,.2,col,-.25,.85,0,g);const w2=box(1.5,.32,1.53,glass,-.2,.86,0,g);rb(.9,.06,1.9,.03,col,1.5,.72,0,g);wr=.32;hy=.5;wx=[1.15,-1.2]}
+  const WC={basic:[dark,0xc8c8d8],sport:[0x1a1a24,0xff4a5a],gold:[dark,0xffd23a]}[C.w];
+  [[wx[0],wz],[wx[0],-wz],[wx[1],wz],[wx[1],-wz]].forEach(([x,z])=>{const w=cyl(wr,wr,.26,WC[0],x,wr,z*(m==='suv'||m==='jeep'?1.08:1),g,18);w.rotation.x=PI/2;const h=cyl(wr*.5,wr*.5,.27,WC[1],x,wr,z*(m==='suv'||m==='jeep'?1.08:1),g,12);h.rotation.x=PI/2});
+  const L=m==='sports'?1.95:m==='suv'?1.86:1.72;[-.5,.5].forEach(z=>{sph(.11,glow(0xfff1c0),L,hy,z,g);sph(.09,glow(0xff4a4a),-L,hy,z,g)});
+  if(C.s){rb(.5,.06,1.7,.03,0x2a2230,-L+.25,m==='sports'?1.05:1.35,0,g);[-.6,.6].forEach(z=>rb(.08,.3,.08,.02,0x2a2230,-L+.3,m==='sports'?.9:1.2,z,g))}
+  if(C.n){const n=box(3.2,.02,1.5,glow(parseInt(C.n.slice(1),16)),0,.06,0,g);n.material.transparent=true;n.material.opacity=.85;const pl=new THREE.PointLight(parseInt(C.n.slice(1),16),1.2,5,2);pl.position.set(0,.2,0);g.add(pl)}
+  const pm=plateTex(C.p);[1,-1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.16),pm);p.position.set(s*(L+.02),.45,0);p.rotation.y=s*PI/2;g.add(p)});
+  g.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)o.castShadow=true})}
+function applyCar(){const v=VEH.car;if(!v)return;buildCar(v.g,CAR);v.max=CARM[CAR.m].max;v.n=CARM[CAR.m].n.split('・')[1]}
+function openCars(){carTab='buy';renderCars();$('#carS').classList.add('on')}
+$('#carTab').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;carTab=b.dataset.ct;sfx('click');renderCars()});
+function drawCarPv(){const c=$('#carPv'),g=c.getContext('2d');g.clearRect(0,0,600,300);g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(300,250,230,28,0,0,7);g.fill();const m=CAR.m,col=CAR.c,y0=230;g.save();g.translate(300,0);
+  const body=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};g.fillStyle=col;
+  if(m==='conv'){body(-170,y0-70,340,60,26);g.fillStyle='#3a3050';body(-60,y0-92,90,24,8);g.fillStyle='rgba(190,230,255,.7)';g.beginPath();g.moveTo(40,y0-70);g.lineTo(75,y0-120);g.lineTo(85,y0-118);g.lineTo(55,y0-70);g.fill()}
+  else if(m==='sedan'){body(-180,y0-70,360,60,20);body(-100,y0-125,190,62,26);g.fillStyle='rgba(190,230,255,.75)';body(-88,y0-115,78,40,10);body(0,y0-115,78,40,10)}
+  else if(m==='beetle'){g.beginPath();g.ellipse(0,y0-55,175,62,0,PI,0);g.fill();g.beginPath();g.ellipse(-10,y0-100,105,60,0,PI,0);g.fill();g.fillStyle='rgba(190,230,255,.75)';g.beginPath();g.ellipse(-10,y0-104,80,40,0,PI,0);g.fill()}
+  else if(m==='suv'){body(-185,y0-85,370,75,18);body(-150,y0-160,265,80,20);g.fillStyle='rgba(190,230,255,.75)';body(-138,y0-150,110,48,8);body(-20,y0-150,120,48,8)}
+  else if(m==='jeep'){body(-170,y0-95,340,85,10);g.fillStyle='#2a2230';g.fillRect(-70,y0-170,8,75);g.fillRect(50,y0-170,8,75);g.fillRect(-70,y0-172,128,8);g.beginPath();g.arc(-182,y0-60,32,0,7);g.fill()}
+  else{body(-195,y0-55,390,45,22);body(-90,y0-95,170,45,24);g.fillStyle='rgba(190,230,255,.75)';body(-80,y0-88,150,32,14)}
+  const wr={suv:40,jeep:46}[m]||34,wxs=m==='sports'?[-115,120]:[-105,105];const WC={basic:['#2a1f30','#c8c8d8'],sport:['#1a1a24','#ff4a5a'],gold:['#2a1f30','#ffd23a']}[CAR.w];
+  wxs.forEach(x=>{g.fillStyle=WC[0];g.beginPath();g.arc(x,y0-8,wr,0,7);g.fill();g.fillStyle=WC[1];g.beginPath();g.arc(x,y0-8,wr*.5,0,7);g.fill()});
+  if(CAR.s){g.fillStyle='#2a2230';g.fillRect(-200,y0-(m==='sports'?100:125),60,10);g.fillRect(-185,y0-(m==='sports'?92:117),8,40)}
+  if(CAR.n){g.fillStyle=CAR.n;g.globalAlpha=.55;g.beginPath();g.ellipse(0,y0+18,200,14,0,0,7);g.fill();g.globalAlpha=1}
+  g.fillStyle='#fff6ea';g.fillRect(-212,y0-50,46,18);g.fillStyle='#2a2230';g.font=`900 12px ${FONT}`;g.textAlign='center';g.fillText(CAR.p,-189,y0-37);g.restore();
+  g.fillStyle='#fff6ea';g.font=`900 26px ${FONT}`;g.textAlign='center';g.fillText(CARM[m].n,300,40)}
+function renderCars(){[...$('#carTab').children].forEach(b=>b.classList.toggle('alt',b.dataset.ct!==carTab));drawCarPv();const B=$('#carB');
+  if(carTab==='buy'){B.innerHTML='<p class="note">買了的車會停在你家門口，換開哪台都免費。</p>'+Object.entries(CARM).map(([k,v])=>`<div class="carL ${CAR.m===k?'on':''}"><div style="flex:1"><b>${v.n}</b><small>${v.d}・最高時速 ${v.max*6}</small></div>${CAR.m===k?'<small>開這台</small>':CAR.own.has(k)?`<button class="act" data-cuse="${k}">換開這台</button>`:`<button class="act" data-cbuy="${k}">${v.p} 金幣</button>`}</div>`).join('')}
+  else if(carTab==='mod'){const own=k=>CAR.mods.has(k);B.innerHTML=`<div class="og"><b>烤漆顏色・30 金幣</b><div>${CARC.map(c=>`<button class="csw ${CAR.c===c?'on':''}" style="background:${c}" data-cc="${c}"></button>`).join('')}</div></div>
+     <div class="og"><b>輪框</b><div class="ktv-row" style="flex-wrap:wrap;gap:6px">${[['basic','一般輪框',0],['sport','紅色跑車輪框',60],['gold','金色輪框',120]].map(([k,n,p])=>`<button class="chip ${CAR.w===k?'on':''}" data-cw="${k}" data-p="${p}">${n}${p&&!own('w_'+k)?`・${p}`:''}</button>`).join('')}</div></div>
+     <div class="og"><b>尾翼${own('spoiler')?'':'・80 金幣'}</b><div class="ktv-row" style="gap:6px"><button class="chip ${CAR.s?'on':''}" data-cs="1">裝上</button><button class="chip ${!CAR.s?'on':''}" data-cs="0">拆掉</button></div></div>
+     <div class="og"><b>底盤霓虹燈${own('neon')?'':'・100 金幣（買過就能隨時換色）'}</b><div>${['#ff4ad8','#4ad8ff','#7dff6a','#ffd23a','#ff4a4a'].map(c=>`<button class="csw ${CAR.n===c?'on':''}" style="background:${c}" data-cn="${c}"></button>`).join('')}<button class="chip ${!CAR.n?'on':''}" data-cn="">關掉</button></div></div>`}
+  else{B.innerHTML=`<div class="og"><b>自選車牌・20 金幣</b><p class="note">最多 8 個字，可以用英文字母、數字和「-」。</p><input id="cpI" maxlength="8" value="${CAR.p}" style="width:100%;font-size:20px;text-align:center;letter-spacing:2px;padding:10px;border-radius:12px;border:0;text-transform:uppercase"><div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" id="cpR" style="flex:1;margin:0">隨機幸運號碼</button><button class="act" id="cpOK" style="flex:1;margin:0">換這個車牌</button></div></div>`;
+    $('#cpR').onclick=()=>{const L='ABCDEFGHJKLMNPRSTUVWXYZ';$('#cpI').value=L[Math.random()*L.length|0]+L[Math.random()*L.length|0]+L[Math.random()*L.length|0]+'-'+pick(['8888','6666','1688','0520','1314','7777','2026','9999','5566','0101'])};
+    $('#cpOK').onclick=()=>{const v=$('#cpI').value.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8);if(!v){toast('車牌至少要 1 個字');return}if(v===CAR.p){toast('跟現在的車牌一樣喔');return}if(!pay(20))return;CAR.p=v;applyCar();toast(`新車牌「${v}」裝好了！`);renderCars()}}}
+$('#carB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.cbuy){const k=d.cbuy;if(!pay(CARM[k].p))return;CAR.own.add(k);CAR.m=k;applyCar();sfx('fanfare');spawnFx('heart',10);toast(`恭喜交車！「${CARM[k].n}」已經停在你家門口`)}
+  else if(d.cuse){CAR.m=d.cuse;applyCar();sfx('click');toast(`換開「${CARM[d.cuse].n}」`)}
+  else if(d.cc){if(d.cc===CAR.c)return;if(!pay(30))return;CAR.c=d.cc;applyCar();toast('烤漆完成！')}
+  else if(d.cw){const k=d.cw,p=+d.p;if(p&&!CAR.mods.has('w_'+k)){if(!pay(p))return;CAR.mods.add('w_'+k)}CAR.w=k;applyCar();sfx('click')}
+  else if(d.cs!=null){if(d.cs==='1'&&!CAR.mods.has('spoiler')){if(!pay(80))return;CAR.mods.add('spoiler')}CAR.s=d.cs==='1';applyCar();sfx('click')}
+  else if(d.cn!=null){if(d.cn&&!CAR.mods.has('neon')){if(!pay(100))return;CAR.mods.add('neon')}CAR.n=d.cn||null;applyCar();sfx('click')}
+  else return;renderCars()});
 function stopGame(){gRun++;gTm.forEach(clearInterval);gTm=[];if(mode==='booth'){mode='walk';setFace('normal');const A=me.userData.P.arms;A.forEach(a=>{a.rotation.x=0;a.rotation.z=0})}}
 function finishGame(c,msg){if(MT&&!MT.done&&gCur===MT.g&&Date.now()<MT.until){MT.done=true;MT.sc=c;room&&room.presence({ms:{id:MT.id,sc:c}}).catch(()=>{});setTimeout(renderMatch,50)}coins+=c;if(c>0)sfx('coin');renderQ();played.add(gCur);qev('game',gCur);gM.textContent=msg+(c?`，獲得 ${c} 金幣`:'');gS.textContent=gFree?'再玩一次':'再玩一次・5 金幣';gS.style.display=''}
 const FISH={fish:[]};const newFish=g=>({x:rnd(40,260),y:rnd(40,260),vx:rnd(-50,50),vy:rnd(-50,50),gold:!!g,caught:false,t:rnd(0,6)});
@@ -1914,7 +1974,7 @@ gS.addEventListener('click',()=>{if(!gFree){if(stamina<8){gM.textContent='太累
 /* ================= 存檔 ================= */
 const SKEY='nightmarket-save-v1';let lastLocal='',lastDb='',dbDoc=null,dbReady=false,dbBusy=false,resetting=false,saved=null;
 const HEX=/^#[0-9a-fA-F]{6}$/;
-function snap(){return{v:1,mv:1,books:[...booksOwned],pz:puzzleLv,claims:[...claims],coins,stamina,bag:{...bag},eaten:[...eaten],played:[...played],rides:[...rides],owned:[...owned],look:{...look},q:QR,furnOwned:{...furnOwned},fridge:{...FRIDGE},sec:{...SECRET},trash,trashT:Math.round(trashT),badges:[...badges],tickets:myTickets.slice(-60),lt:LT,stk:STK,lt2:L2.slice(-40),
+function snap(){return{v:1,mv:1,books:[...booksOwned],pz:puzzleLv,claims:[...claims],coins,stamina,bag:{...bag},eaten:[...eaten],played:[...played],rides:[...rides],owned:[...owned],look:{...look},q:QR,furnOwned:{...furnOwned},fridge:{...FRIDGE},sec:{...SECRET},trash,trashT:Math.round(trashT),badges:[...badges],tickets:myTickets.slice(-60),lt:LT,stk:STK,lt2:L2.slice(-40),car:{...CAR,own:[...CAR.own],mods:[...CAR.mods]},
   hr:HR,hv:2,placed:placed.map(p=>({id:p.id,x:p.x,z:p.z,rot:p.rot})),pos:inHome?null:[+me.position.x.toFixed(1),+me.position.z.toFixed(1)],t:Date.now()}}
 function applySave(s){try{if(!s||s.v!==1)return false;
   if(s.fridge&&typeof s.fridge==='object'){FRIDGE={};Object.entries(s.fridge).forEach(([k,v])=>{if(COLD.has(k)&&Number.isFinite(v)&&v>0)FRIDGE[k]=Math.min(99,Math.floor(v))})}
@@ -1932,6 +1992,7 @@ function applySave(s){try{if(!s||s.v!==1)return false;
   const L=s.look||{};if(STYLES.some(([k])=>k===L.style))look.style=L.style;['skin','hair','topColor','pants'].forEach(k=>{if(HEX.test(L[k]||''))look[k]=L[k]});
   if(L.body==='q'||KN[L.body]||isMiniB(L.body))look.body=L.body;if(!s.mv&&look.body==='q'){look.body='m_female-b';setTimeout(()=>toast('人物換成新的精緻角色了！打開衣櫃可以挑 20 種角色'),2500)}const own=(id,c)=>id&&ITEMS[id]&&ITEMS[id].c===c&&owned.has(id);look.top=own(L.top,'top')?L.top:'tee';['hat','glasses','bag','shoes'].forEach(c=>look[c]=own(L[c],c)?L[c]:null);applyLook(me,look);
   if(s.furnOwned){Object.keys(furnOwned).forEach(k=>delete furnOwned[k]);Object.entries(s.furnOwned).forEach(([k,v])=>{if(FURN[k]&&Number.isFinite(v)&&v>0)furnOwned[k]=Math.round(v)})}
+  if(s.car&&typeof s.car==='object'){const c=s.car;if(CARM[c.m])CAR.m=c.m;if(/^#[0-9a-f]{6}$/i.test(c.c||''))CAR.c=c.c;if(['basic','sport','gold'].includes(c.w))CAR.w=c.w;CAR.s=!!c.s;CAR.n=/^#[0-9a-f]{6}$/i.test(c.n||'')?c.n:null;if(typeof c.p==='string')CAR.p=c.p.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8)||CAR.p;if(Array.isArray(c.own))CAR.own=new Set(c.own.filter(k=>CARM[k]).concat('conv'));if(Array.isArray(c.mods))CAR.mods=new Set(c.mods);applyCar()}
   if(Array.isArray(s.lt2)){L2.length=0;s.lt2.forEach(t=>{if(t&&Array.isArray(t.n)&&t.n.length===3&&typeof t.d==='string')L2.push({n:t.n.map(x=>clamp(Math.round(x),1,10)),d:t.d,c:!!t.c,w:+t.w||0})})}
   if(Number.isFinite(s.hr)){HR=clamp(Math.floor(s.hr),1,HRMAX);buildRooms()}
   if(Array.isArray(s.placed)){placed.slice().forEach(p=>H.remove(p.g));placed.length=0;
@@ -2174,7 +2235,7 @@ function drawTV(now){if(!tvOn())return;const c=$('#tvC'),g=c.getContext('2d'),t=
 const GUIDE_INIT=1;
 const GUIDE=[['基本操作',['左下角的搖桿控制走路；電腦也可以用 WASD 或方向鍵。','拖曳畫面可以轉鏡頭，雙指縮放或右邊的 ＋／－ 可以拉近拉遠。','走到攤位、設施或物品旁邊，畫面下方會出現按鈕，按下去就能互動。','左上角的「美食區、遊樂區、遊樂設施、我家」可以直接傳送過去；點一下「夜市小鎮」標題可以把面板收起來。']],
  ['金幣和體力',['吃東西、玩遊戲、坐設施都要花金幣；沒錢就去小吃攤打工。','走路、玩遊戲會用掉體力；吃東西、回家睡覺、泡澡、坐沙發可以恢復。']],
- ['地圖',['中央：大聖誕樹廣場，樹前有抽獎投遞桶和公告欄；晚上 7 點後會下雪，12/24、12/25 聖誕老人會來發禮物。','北邊：美食區（11 種小吃，含棉花糖、章魚燒），最北邊是福德宮。','東邊：遊戲區（射氣球、套圈圈、撈金魚、吊酒瓶、打彈珠、麻將、拼圖、彩券行）；從拱門往北走是電子遊樂場（投籃機、夾娃娃機、扭蛋機、拍大頭貼）。','南邊：遊樂設施區（旋轉木馬、卡丁車、咖啡杯、摩天輪、海盜船、搖搖車）。','西邊：休閒購物區（家具行、衣服包包、帽子飾品、玩具店、童書區、鞋子專賣、聖誕市集、KTV、柑仔店），再往西是停車場和你的家。']],
+ ['地圖',['中央：大聖誕樹廣場，樹前有抽獎投遞桶和公告欄；晚上 7 點後會下雪，12/24、12/25 聖誕老人會來發禮物。','北邊：美食區（11 種小吃，含棉花糖、章魚燒），最北邊是福德宮。','東邊：遊戲區（射氣球、套圈圈、撈金魚、吊酒瓶、打彈珠、麻將、拼圖、彩券行）；從拱門往北走是電子遊樂場（投籃機、夾娃娃機、扭蛋機、拍大頭貼）。','南邊：遊樂設施區（旋轉木馬、卡丁車、咖啡杯、摩天輪、海盜船、搖搖車）。','回家路旁：汽車展示中心（買車、改裝、自選車牌）。','西邊：休閒購物區（家具行、衣服包包、帽子飾品、玩具店、童書區、鞋子專賣、聖誕市集、KTV、柑仔店），再往西是停車場和你的家。']],
  ['每日任務和隱藏關卡',['按「今日任務」展開清單，每天 8 個任務，完成有金幣；全部完成可以馬上換一批。','清單最下面有「隱藏關卡」：招財貓、設施挑戰、拼圖隱藏關⋯⋯慢慢探索就會發現。']],
  ['打工',['在小吃攤按「打工」。客人會排隊，頭上會顯示要點什麼，照著選好再按「出餐」。','做對越多薪水越高；讓客人等太久，他就會走掉。']],
  ['遊樂設施挑戰',['每種設施都有挑戰關卡，看畫面下方的黃色按鈕，例如旋轉木馬要在金環出現時按「抓金環」。']],
@@ -2192,7 +2253,7 @@ const HOSTED=!!window.HOSTED;
 if(HOSTED){$('#nickW').style.display='';try{$('#nickI').value=localStorage.getItem('nm-nick')||''}catch(_){}
   $('#go').addEventListener('click',async()=>{const n=($('#nickI').value||'').replace(/[<>]/g,'').trim().slice(0,12);try{localStorage.setItem('nm-nick',n)}catch(_){}try{const u=await window.claude.use('user');if(u&&u.setName)await u.setName(n);const id=await u.id();$('#pidN').style.display='';$('#pidN').textContent='玩家編號：'+id}catch(_){}});
   $('#cmtB').style.display='none';setInterval(()=>{try{resolveNames()}catch(_){}},20000);
-  GUIDE[GUIDE.length-1]=['存檔和朋友',['進度會自動存在這台裝置；換手機或電腦時，打開背包用「存檔代碼」搬過去。','打開同一個網址的人都會在同一個夜市，不用登入；開頭填的暱稱會顯示在你頭上。','按「留言」可以即時聊天，也會保存在留言板上，之後來的人看得到；有新訊息時留言按鈕會出現紅點。','點左上角「線上 N 人」可以看到每個人在哪裡，按「去找他」直接走到朋友旁邊。']];GUIDE.splice(GUIDE.length-1,0,['彩券行',['刮刮樂一張 100 金幣，用手指刮開：頭獎 1000、二獎 300、三獎 100，沒中就是謝謝捐款。','樂透一張 80 金幣，從 1～10 選 3 個號碼，每週一、三、五晚上 8 點開獎：3 碼全中 500、中 2 碼 200。中獎金幣會在你下次打開遊戲或彩券行時自動入帳。']],['和朋友比賽',['有朋友在線上時，打開投籃機、射氣球、打彈珠、撈金魚、套圈圈、吊酒瓶或麻將，會出現「邀請線上朋友一起比賽」。','朋友畫面上方會跳出邀請，按「加入比賽」就會打開同一個遊戲。2 分 30 秒內每人玩一局，分數最高的人多拿 15 金幣。']]);
+  GUIDE[GUIDE.length-1]=['存檔和朋友',['進度會自動存在這台裝置；換手機或電腦時，打開背包用「存檔代碼」搬過去。','打開同一個網址的人都會在同一個夜市，不用登入；開頭填的暱稱會顯示在你頭上。','按「留言」可以即時聊天，也會保存在留言板上，之後來的人看得到；有新訊息時留言按鈕會出現紅點。','點左上角「線上 N 人」可以看到每個人在哪裡，按「去找他」直接走到朋友旁邊。']];GUIDE.splice(GUIDE.length-1,0,['汽車展示中心',['在回家的路旁邊（停車場和我家中間）。可以買 6 款車：小敞篷、都會轎車、復古金龜、家庭休旅、越野吉普、超跑；買過的車可以免費換開。','改裝：烤漆 30、跑車輪框 60、金色輪框 120、尾翼 80、底盤霓虹燈 100（買過就能隨時換色）。自選車牌 20 金幣，最多 8 個字。']],['彩券行',['刮刮樂一張 100 金幣，用手指刮開：頭獎 1000、二獎 300、三獎 100，沒中就是謝謝捐款。','樂透一張 80 金幣，從 1～10 選 3 個號碼，每週一、三、五晚上 8 點開獎：3 碼全中 500、中 2 碼 200。中獎金幣會在你下次打開遊戲或彩券行時自動入帳。']],['和朋友比賽',['有朋友在線上時，打開投籃機、射氣球、打彈珠、撈金魚、套圈圈、吊酒瓶或麻將，會出現「邀請線上朋友一起比賽」。','朋友畫面上方會跳出邀請，按「加入比賽」就會打開同一個遊戲。2 分 30 秒內每人玩一局，分數最高的人多拿 15 金幣。']]);
   const gi=GUIDE.findIndex(g=>g[0]==='聖誕抽獎活動');if(gi>=0)GUIDE[gi][1][1]='到中央大聖誕樹前的投遞桶留下名字，把抽獎券投進去，會直接登記到抽獎名單。'}
 
 function checkStreak(){const d=todayS();if(STK.last===d)return;const y=new Date();y.setDate(y.getDate()-1);const ys=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;STK.n=STK.last===ys?STK.n+1:1;STK.last=d;
