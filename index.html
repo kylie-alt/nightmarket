@@ -1025,7 +1025,7 @@ const SCX=-57.2,SCZ=-10.2,SHOWCARS=[];{const g=new THREE.Group();g.position.set(
   colB(SCX,SCZ-DD/2,WW/2,.25);colB(SCX-WW/2,SCZ,.25,DD/2);colB(SCX+WW/2,SCZ,.25,DD/2);colB(SCX-3.2,SCZ+DD/2,1.6,.15);colB(SCX+3.2,SCZ+DD/2,1.6,.15);
   [[-2.5,-2.6,'sports','#e8452c'],[2.5,-2.6,'suv','#f4f4fa'],[-2.5,1.6,'beetle','#ffd23a']].forEach(([x,z,m,c])=>{cyl(1.95,1.95,.16,0xd8d8e4,x,.08,z,g,32);const ring=mesh(new THREE.TorusGeometry(1.95,.05,6,48),glow(0x5ad8d0),x,.17,z,g);ring.rotation.x=PI/2;const cg=new THREE.Group();cg.position.set(x,.16,z);cg.scale.setScalar(.82);g.add(cg);buildCar(cg,{m,c,w:m==='sports'?'gold':'sport',s:m==='sports',n:m==='sports'?'#4ad8ff':null,p:'NEW-CAR',own:new Set(),mods:new Set()});SHOWCARS.push(cg);colC(SCX+x,SCZ+z,1.95)});
   rb(2.6,1,.8,.1,0xfff6ea,2.4,.5,2.4,g);rb(2.7,.08,.9,.04,0x0f766e,2.4,1.02,2.4,g);sign('買車・改裝・車牌','#0f766e',2.2,.45,2.4,1.5,2.82,0,g);colB(SCX+2.4,SCZ+2.4,1.35,.45);
-  [[-3,0],[3,0]].forEach(([x,z])=>{const L=new THREE.PointLight(0xfff0e0,.9,14,2);L.position.set(x,3.8,z);g.add(L);sph(.2,glow(0xffffff),x,4.3,z,g)});
+  [[-3,0],[3,0]].forEach(([x,z])=>{sph(.2,glow(0xffffff),x,4.3,z,g);bokeh(x,4,z,0xfff0e0,3,g)});
   TARGETS.push({kind:'cars',x:SCX+2.4,z:SCZ+3.9,r:1.8})}
 /* 回家的路：家門口 → 往東 → 往北 → 停車場西邊入口 */
 road(-55,0,16,5);road(-50,-11,5,26.6);road(-48,-21.8,8.2,5);
@@ -1692,7 +1692,7 @@ function buildCar(g,C){while(g.children.length)g.remove(g.children[0]);const col
   [[wx[0],wz],[wx[0],-wz],[wx[1],wz],[wx[1],-wz]].forEach(([x,z])=>{const w=cyl(wr,wr,.26,WC[0],x,wr,z*(m==='suv'||m==='jeep'?1.08:1),g,18);w.rotation.x=PI/2;const h=cyl(wr*.5,wr*.5,.27,WC[1],x,wr,z*(m==='suv'||m==='jeep'?1.08:1),g,12);h.rotation.x=PI/2});
   const L=m==='sports'?1.95:m==='suv'?1.86:1.72;[-.5,.5].forEach(z=>{sph(.11,glow(0xfff1c0),L,hy,z,g);sph(.09,glow(0xff4a4a),-L,hy,z,g)});
   if(C.s){rb(.5,.06,1.7,.03,0x2a2230,-L+.25,m==='sports'?1.05:1.35,0,g);[-.6,.6].forEach(z=>rb(.08,.3,.08,.02,0x2a2230,-L+.3,m==='sports'?.9:1.2,z,g))}
-  if(C.n){const n=box(3.2,.02,1.5,glow(parseInt(C.n.slice(1),16)),0,.06,0,g);n.material.transparent=true;n.material.opacity=.85;const pl=new THREE.PointLight(parseInt(C.n.slice(1),16),1.2,5,2);pl.position.set(0,.2,0);g.add(pl)}
+  if(C.n){const n=box(3.2,.02,1.5,glow(parseInt(C.n.slice(1),16)),0,.06,0,g);n.material.transparent=true;n.material.opacity=.85;bokeh(0,.15,0,parseInt(C.n.slice(1),16),3.2,g)}
   const pm=plateTex(C.p);[1,-1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.16),pm);p.position.set(s*(L+.02),.45,0);p.rotation.y=s*PI/2;g.add(p)});
   g.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)o.castShadow=true})}
 function applyCar(){const v=VEH.car;if(!v)return;buildCar(v.g,CAR);v.max=CARM[CAR.m].max;v.n=CARM[CAR.m].n.split('・')[1]}
