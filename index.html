@@ -586,7 +586,7 @@ addEventListener('pointerdown',()=>{if(AC&&AC.state!=='running')unlockAudio()},t
 
 /* ================= 3D 基本 ================= */
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 $('#stage').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
@@ -595,7 +595,7 @@ const SKY=(()=>{const[c,g]=canv(4,256);const gr=g.createLinearGradient(0,0,0,256
 scene.background=SKY;const FOG=new THREE.Fog(0x5a4a8e,40,100);scene.fog=FOG;
 const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,260);
 scene.add(new THREE.HemisphereLight(0xb8a8f0,0x4a3060,.62));scene.add(new THREE.AmbientLight(0x6a5a98,.14));
-const SUN=new THREE.DirectionalLight(0xffe8e0,.72);SUN.castShadow=true;SUN.shadow.mapSize.set(1536,1536);
+const SUN=new THREE.DirectionalLight(0xffe8e0,.72);SUN.castShadow=true;SUN.shadow.mapSize.set(1024,1024);
 Object.assign(SUN.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:90});SUN.shadow.bias=-.0006;SUN.shadow.normalBias=.03;scene.add(SUN);scene.add(SUN.target);
 const W=new THREE.Group(),H=new THREE.Group();scene.add(W);scene.add(H);H.visible=false;
 const MC={};const mat=c=>MC[c]||(MC[c]=new THREE.MeshStandardMaterial({color:c,roughness:.78,metalness:0}));
@@ -633,7 +633,9 @@ const MLIST={};
 ['light-curved','construction-cone','electricity-pole','dumpster'].forEach(k=>MLIST['r_'+k]=`models/road/${k}.json`);
 ['freezer','gacha-machine'].forEach(k=>MLIST['s_'+k]=`models/shop/${k}.json`);
 const MD={};
-async function loadGL(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const j=await r.json();const base=url.slice(0,url.lastIndexOf('/')+1);const L=new GLTFLoader();
+const TEXC={};function dedupeTex(url,sc){const m0=url.match(/models\/(food|furn|mini|shop)\//);if(!m0)return sc;sc.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{const t=m.map;if(!t||!t.image)return;const k=m0[1]+':'+t.image.width+'x'+t.image.height;if(!TEXC[k]){TEXC[k]=t;return}if(TEXC[k]!==t){try{t.image.close&&t.image.close()}catch(_){}t.dispose();m.map=TEXC[k]}})});return sc}
+async function loadGL(url){const g=await loadGL0(url);dedupeTex(url,g.scene);return g}
+async function loadGL0(url){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const j=await r.json();const base=url.slice(0,url.lastIndexOf('/')+1);const L=new GLTFLoader();
   const b0=j.buffers&&j.buffers[0];if(!b0||!b0.uri||!b0.uri.startsWith('data:'))return new Promise((res,rej)=>L.parse(JSON.stringify(j),base,res,rej));
   const bs=atob(b0.uri.slice(b0.uri.indexOf(',')+1)),bin=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)bin[i]=bs.charCodeAt(i);delete b0.uri;b0.byteLength=bin.length;
   const je=new TextEncoder().encode(JSON.stringify(j)),jl=(je.length+3)&~3,bl=(bin.length+3)&~3,tot=28+jl+bl,glb=new ArrayBuffer(tot),dv=new DataView(glb),u8=new Uint8Array(glb);
