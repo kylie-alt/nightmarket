@@ -264,6 +264,8 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
   <div style="position:sticky;bottom:-18px;z-index:2;display:flex;gap:8px;padding:10px 0 4px;background:var(--box);box-shadow:0 -10px 16px var(--box)"><button class="ghost" data-close style="flex:1;margin:0">開始逛夜市</button><button class="act" id="evGo" style="flex:1.4;margin:0">去大聖誕樹投抽獎券</button></div>
 </div></div>
 <div id="news" class="modal"><div class="box"><h2>📢 最新公告</h2><div id="nwB" class="gd" style="text-align:left"></div><button class="ghost" data-close>我知道了</button></div></div>
+<div id="drk" class="modal"><div class="box"><h2 id="drH">🍺 醉漢擋路</h2><div id="drB"></div></div></div>
+<div id="hosp" style="position:fixed;inset:0;z-index:60;background:#fff;display:none;place-items:center;text-align:center;color:#3a2a5c;font-weight:900;font-size:22px;padding:24px"><div id="hospT"></div></div>
 <div id="who" class="modal"><div class="box"><h2>線上玩家</h2><p class="note">點「去找他」會直接走到他旁邊。在自己家裡的人別人看不到喔。</p><div id="whoL"></div>
   <div class="emo" style="margin-top:10px"><button class="chip" data-emo="哈囉大家！">哈囉大家！</button><button class="chip" data-emo="一起去聖誕樹！">一起去聖誕樹！</button><button class="chip" data-emo="誰要來比賽？">誰要來比賽？</button></div>
   <button class="ghost" data-close>關閉</button></div></div>
@@ -1326,14 +1328,14 @@ W.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){if(o.castShadow===f
 H.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=true}});
 
 /* ================= 鏡頭操作 ================= */
-const camS={yaw:0,pitch:.8,dist:20};
+const camS={yaw:0,pitch:.8,dist:20};let camLM='walk';
 const ptrs=new Map();let pinch0=0,dist0=15,tapStart=null;
 const cv=renderer.domElement;
 cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);dist0=camS.dist;tapStart=null}else tapStart={x:e.clientX,y:e.clientY,t:performance.now()};$('#hint').style.display='none'});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch0)camS.dist=clamp(dist0*pinch0/d,6,38)}
-  else if(ptrs.size===1&&mode!=='kart'){camS.dragT=performance.now();camS.yaw-=dx*.008;camS.pitch=clamp(camS.pitch+dy*.005,.3,1.25)}});
+  else if(ptrs.size===1){camS.dragT=performance.now();camS.yaw-=dx*.008;camS.pitch=clamp(camS.pitch+dy*.005,.3,1.25)}});
 const pend=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;
   if(tapStart&&ptrs.size===0&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)<10&&performance.now()-tapStart.t<400)onTap(e);tapStart=null};
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,pend));
@@ -1370,7 +1372,8 @@ function showNear(t){target=t;if(!t){near.classList.remove('on');return}near.cla
   else if(t.kind==='ship'){Wd.textContent='海盜船';L.textContent='越盪越高，敢不敢挑戰？';A.textContent='坐上去・10 金幣'}
   else if(t.kind==='ktv'){Wd.textContent='KTV 櫃台';L.textContent='歡迎光臨！有小包廂、中包廂和派對包廂，聽前奏猜歌名，猜對有金幣！';A.textContent='選包廂'}
   else if(t.kind==='stairs'){Wd.textContent='樓梯';L.textContent=t.to===3?'走上去就是二樓房間':'下樓回到客廳';A.textContent=t.to===3?'上二樓':'下樓'}
-   else if(t.kind==='cars'){Wd.textContent='汽車展示中心 業務';L.textContent='歡迎光臨！展示的車都可以買，也可以幫你改裝、換車牌喔！';A.textContent='看車・改裝・車牌'}
+   else if(t.kind==='police'){Wd.textContent='夜市派出所 警察';L.textContent=DR.on&&!DR.met&&!DR.chase?'KTV 前面有醉漢在鬧事？謝謝你來報案！':'夜市治安很好，有看到可疑的人隨時來報案喔！';A.textContent=DR.on&&!DR.met&&!DR.chase?'報案：KTV 前有醉漢':'跟警察打招呼'}
+  else if(t.kind==='cars'){Wd.textContent='汽車展示中心 業務';L.textContent='歡迎光臨！展示的車都可以買，也可以幫你改裝、換車牌喔！';A.textContent='看車・改裝・車牌'}
    else if(t.kind==='santa'){Wd.textContent='聖誕老人';L.textContent='呵呵呵！聖誕快樂！每天都來找我領一份禮物吧～';A.textContent='領聖誕禮物'}
    else if(t.kind==='gbox'){Wd.textContent='聖誕小禮物';L.textContent='聖誕老人掉在地上的禮物盒，打開看看！';A.textContent='打開禮物'}
    else if(t.kind==='lotto'){Wd.textContent='聖誕抽獎券投遞桶';L.textContent='留下名字投一張抽獎券，12/25 抽出 3 位幸運兒！';A.textContent='投抽獎券'}
@@ -1390,7 +1393,7 @@ function act(which){const t=target;if(!t||mode!=='walk')return;
   if(t.kind==='stall'){const d=t.d;if(which===2){startWork(d);return}if(d.t==='food')openOrder(d);else if(d.t==='shop')openSheet('shop',d);else if(d.t==='furn')openSheet('furn',d);else if(d.t==='xmas')openSheet('xmas',d);else if(d.t==='toy')openSheet('toy',d);else if(d.t==='scratch')openScratch();else if(d.t==='cars')openCars();else if(d.t==='books')openSheet('books',d);else openGame(d.game)}
   else if(t.kind==='temple'){if(QR.ids.includes('temple')&&QR.done.includes('temple'))toast('已經拜過囉，生意興隆！');else{say('祈求平安順利～',2000);setFace('happy');setTimeout(()=>setFace('normal'),2000);setProg('temple',1)}}
   else if(t.kind==='kart')openSheet('karts');else if(t.kind==='furn')furnAct(t.p);
-  else if(t.kind==='veh')driveStart(t.v);else if(t.kind==='ktv')openKTV();else if(t.kind==='lotto')openLotto();else if(t.kind==='stairs'){const D=RDEF[t.to];sfx('door');me.position.set(HX+D.x-2.6,0,D.z+.6);me.rotation.y=PI*.75;camS.yaw=PI/4;homeVis(true);showNear(null);toast(t.to===3?'上二樓了！':'回到一樓客廳')}else if(t.kind==='cars')openCars();else if(t.kind==='santa')santaGift();else if(t.kind==='gbox')takeGbox(t);else if(t.kind==='lboard')openBoard();else if(t.kind==='trash')throwTrash();else if(t.kind==='cat')findCat(t);else if(t.kind==='paybooth')payLot();else if(t.kind==='gacha')gacha();else if(t.kind==='store')openSheet('store',t);
+  else if(t.kind==='veh')driveStart(t.v);else if(t.kind==='ktv')openKTV();else if(t.kind==='lotto')openLotto();else if(t.kind==='stairs'){const D=RDEF[t.to];sfx('door');me.position.set(HX+D.x-2.6,0,D.z+.6);me.rotation.y=PI*.75;camS.yaw=PI/4;homeVis(true);showNear(null);toast(t.to===3?'上二樓了！':'回到一樓客廳')}else if(t.kind==='police')policeAct();else if(t.kind==='cars')openCars();else if(t.kind==='santa')santaGift();else if(t.kind==='gbox')takeGbox(t);else if(t.kind==='lboard')openBoard();else if(t.kind==='trash')throwTrash();else if(t.kind==='cat')findCat(t);else if(t.kind==='paybooth')payLot();else if(t.kind==='gacha')gacha();else if(t.kind==='store')openSheet('store',t);
   else if(t.kind==='bigtree'){const now=performance.now()/1000;spawnFx('heart',6);sfx('fanfare');qev('wish');if(!t.cd||now>t.cd){t.cd=now+120;coins+=5;renderQ();say('希望大家都開開心心！',2200);toast('聖誕老公公聽到了！+5 金幣')}else say('聖誕快樂～',1600);setFace('love');setTimeout(()=>setFace('normal'),2000)}
   else if(t.kind==='door')enterHome();else if(t.kind==='exit')leaveHome();else if(t.kind==='bed')sleep(t.p);
   else rideStart(t.kind,t.car)}
@@ -1681,6 +1684,54 @@ function renderMatch(){const B=$('#mB');if(!B)return;if(!MT||!$('#game').classLi
   if(over&&!MT.end&&MT.done&&rows.length>1){MT.end=true;const top=Math.max(...rows.map(r=>r.sc??-1));if(MT.sc===top&&top>0){coins+=15;renderQ();sfx('fanfare');spawnFx('heart',8);toast('🏆 你贏得比賽了！獎勵 15 金幣')}else toast('比賽結束，下次再加油！')}}
 setInterval(()=>{if(MT){renderMatch();if(Date.now()>MT.until+60000){MT=null;room&&room.presence({mt:null,mj:null}).catch(()=>{});renderMatch()}}matchBtn()},1000);
 
+/* ===== 突發狀況：KTV 前的醉漢 ===== */
+const DR={on:false,next:Date.now()+90000};const PSX=-20,PSZ=-40;
+{const g=new THREE.Group();g.position.set(PSX,0,PSZ);W.add(g);rb(7,.08,5,.03,0xb8c8e8,0,.04,0,g);rb(7,3.4,4.4,.1,0xf4f6ff,0,1.7,-.3,g);rb(7.4,.5,4.8,.08,0x2f5fd0,0,3.6,-.3,g);
+  rb(7.02,.5,4.42,.05,0x2f5fd0,0,.25,-.3,g);box(1.6,2.2,.08,new THREE.MeshStandardMaterial({color:0xbfe6ff,roughness:.2,transparent:true,opacity:.6}),0,1.1,1.92,g);[-2.4,2.4].forEach(x=>box(1.3,1,.08,new THREE.MeshStandardMaterial({color:0xbfe6ff,roughness:.2}),x,1.9,1.92,g));
+  sign('夜市派出所','#2f5fd0',3.4,.7,0,3.1,1.96,0,g);const lt=sph(.22,glow(0xff3a3a),-1.6,4.05,-.3,g);const lt2=sph(.22,glow(0x3a7aff),1.6,4.05,-.3,g);DR.lights=[lt,lt2];
+  const cop=makeChar(randLook(),null,g);cop.position.set(1.6,0,2.4);cop.rotation.y=0;DR.cop0=cop;rb(.5,.14,.52,.04,0x1a2a6a,0,1.38,0,cop);
+  colB(PSX,PSZ-.3,3.6,2.3);TARGETS.push({kind:'police',x:PSX,z:PSZ+2.8,r:2.4});setTimeout(()=>LMK.push(['夜市派出所',PSX,PSZ]),0)}
+function drSpawn(){const g=makeChar(randLook(),null,W);g.position.set(-29+rnd(-2,2),0,3.2);DR.g=g;DR.on=true;DR.met=false;DR.chase=null;DR.down=0;DR.seen=0;DR.cool=0;DR.t=180;DR.ph=0;
+  const bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,map:textSprite('嗝～給我錢啦～','#7a2a2a','#fff',300,72,30)}));bub.scale.set(2.6,.6,1);bub.position.y=2.6;bub.renderOrder=9;g.add(bub);DR.bub=bub;
+  const bt=sph(.12,0xff4a6a,.18,1.75,.42,g);}
+function drGone(msg){if(DR.g){W.remove(DR.g);DR.g=null}DR.on=false;DR.next=Date.now()+rnd(240000,420000);if(msg)toast(msg)}
+function drTick(dt){const P=me.position;if(!DR.on){if(Date.now()>DR.next&&mode==='walk'&&!inHome&&Math.hypot(P.x+30,P.z-5)<45&&Math.random()<dt/25)drSpawn();return}
+  const g=DR.g;if(!g)return;DR.t-=dt;DR.ph+=dt;if(DR.t<=0&&!DR.chase){drGone();return}
+  if(!DR.met&&!DR.down){g.position.x+=Math.sin(DR.ph*.7)*dt*.8;g.rotation.z=Math.sin(DR.ph*2.2)*.12;g.rotation.y=Math.atan2(P.x-g.position.x,P.z-g.position.z);swing(g,.35,DR.ph*5);
+    const d=Math.hypot(P.x-g.position.x,P.z-g.position.z);if(d<12&&!DR.seen){DR.seen=1;say('前面有醉漢⋯要不要去派出所報警？',2600)}
+    if(d<3.2&&mode==='walk'&&Date.now()>(DR.cool||0)&&!document.querySelector('.modal.on')){DR.met=true;drOpen()}}
+  if(DR.chase){const c=DR.chase,cg=c.g;c.t-=dt;const dx=P.x-cg.position.x,dz=P.z-cg.position.z,d=Math.hypot(dx,dz);
+    if(inHome||c.t<=0){drChaseEnd(true);return}if(d<1.1){drChaseEnd(false);return}cg.position.x+=dx/d*7.3*dt;cg.position.z+=dz/d*7.3*dt;cg.rotation.y=Math.atan2(dx,dz);swing(cg,.8,DR.ph*14);
+    $('#rL')&&0;DR.lights&&DR.lights.forEach((l,i)=>l.visible=Math.floor(DR.ph*6+i)%2===0);if(Math.floor(c.t)!==c.last){c.last=Math.floor(c.t);toast(`🚨 警察在追你！再撐 ${Math.ceil(c.t)} 秒`)}}}
+function drOpen(){sfx('ding');say('嗝⋯小姐～借我 30 塊買酒啦～',2400);$('#drH').textContent='🍺 醉漢擋路';
+  $('#drB').innerHTML=`<p class="note" style="font-size:15px">KTV 門口的醉漢搖搖晃晃擋住你：「嗝⋯借我 30 塊啦～不給就不讓你走！」</p>
+   <button class="act" id="drPay">給他 30 金幣打發走</button><button class="act" id="drFight" style="background:linear-gradient(#ff6a5a,#d63a2a);box-shadow:0 4px 0 #8a1f14">打回去！（挑戰）</button><button class="ghost" id="drRun">轉身跑走</button>
+   <p class="note">打贏了警察會來，要躲開；打輸了可能要住院付醫藥費喔。下次遠遠看到，也可以先去派出所報警。</p>`;$('#drk').classList.add('on');
+  $('#drPay').onclick=()=>{if(!pay(30))return;$('#drk').classList.remove('on');sfx('coin');drGone('醉漢拿了錢，搖搖晃晃走掉了⋯')};
+  $('#drRun').onclick=()=>{$('#drk').classList.remove('on');DR.met=false;DR.cool=Date.now()+8000;const g=DR.g;if(g){const a=Math.atan2(me.position.x-g.position.x,me.position.z-g.position.z);me.position.x+=Math.sin(a)*2.5;me.position.z+=Math.cos(a)*2.5}toast('先跑再說！遠遠的也可以去派出所報警')};
+  $('#drFight').onclick=drFight}
+function drFight(){const B=$('#drB');$('#drH').textContent='👊 打回去！';let hit=0,hurt=0,pos=0,dir=1,live=true,t0=performance.now(),zone=[.38+Math.random()*.2,0];zone[1]=zone[0]+.2;
+  B.innerHTML=`<p class="note" style="font-size:15px">紅色指針跑到<b style="color:#7dff6a">綠色區</b>時按「出拳」！打中 3 次就贏；打歪或太慢，醉漢會打回來，被打 3 次就輸。</p>
+   <div style="position:relative;height:38px;border-radius:19px;background:#2a1f4a;overflow:hidden;margin:10px 0"><div id="dfz" style="position:absolute;top:0;bottom:0;background:#3fbf5f"></div><div id="dfp" style="position:absolute;top:-4px;bottom:-4px;width:6px;background:#ff4a5a;border-radius:3px"></div></div>
+   <div style="display:flex;justify-content:space-between;font-weight:900;font-size:18px"><span>你打中：<b id="dfh">0</b>/3</span><span>被打：<b id="dfu">0</b>/3</span></div>
+   <button class="act" id="dfGo" style="font-size:22px;min-height:64px">👊 出拳</button>`;
+  const Z=$('#dfz'),Pn=$('#dfp');const setZ=()=>{Z.style.left=zone[0]*100+'%';Z.style.width=(zone[1]-zone[0])*100+'%'};setZ();
+  let last=performance.now(),atk=performance.now()+2300;const sp=1.25+Math.random()*.25;
+  const step=now=>{if(!live)return;const dt=(now-last)/1000;last=now;pos+=dir*sp*(1+hit*.25)*dt;if(pos>1){pos=1;dir=-1}if(pos<0){pos=0;dir=1}Pn.style.left=`calc(${pos*100}% - 3px)`;
+    if(now>atk){atk=now+2200;got(false,true)}requestAnimationFrame(step)};requestAnimationFrame(step);
+  const got=(ok,auto)=>{if(!live)return;if(ok){hit++;sfx('pop');spawnFx('star',3);zone=[.1+Math.random()*.65,0];zone[1]=zone[0]+Math.max(.12,.2-hit*.03);setZ();atk=performance.now()+2200}else{hurt++;sfx('buzz');say(auto?'好痛！':'打歪了！',900)}
+    $('#dfh').textContent=hit;$('#dfu').textContent=hurt;if(hit>=3){live=false;setTimeout(drWin,500)}else if(hurt>=3){live=false;setTimeout(drLose,500)}};
+  $('#dfGo').onclick=()=>got(pos>=zone[0]&&pos<=zone[1],false)}
+function drWin(){$('#drk').classList.remove('on');const g=DR.g;if(g){g.rotation.x=-PI/2;g.position.y=.3;DR.down=1;if(DR.bub)DR.bub.visible=false}sfx('fanfare');say('哼！不要再鬧了！',1800);
+  setTimeout(()=>{const P=me.position,a=Math.random()*PI*2,cop=makeChar(randLook(),null,W);rb(.5,.14,.52,.04,0x1a2a6a,0,1.38,0,cop);cop.position.set(P.x+Math.sin(a)*13,0,P.z+Math.cos(a)*13);DR.chase={g:cop,t:18,last:99};sfx('ding');
+    toast('🚨 有人打架！警察來了⋯快跑開躲避 18 秒（或跑回家）！');say('糟糕，警察來了！快跑！',2200)},1400)}
+function drChaseEnd(ok){const c=DR.chase;if(c&&c.g)W.remove(c.g);DR.chase=null;DR.down=0;DR.lights&&DR.lights.forEach(l=>l.visible=true);
+  if(ok){coins+=30;renderQ();sfx('fanfare');toast('躲過警察了！醉漢倒在地上時掉了 30 金幣，你撿走了😎')}else{const f=Math.min(coins,50);coins-=f;renderQ();sfx('buzz');toast(`被警察抓到了⋯做完筆錄，罰款 ${f} 金幣`)}drGone()}
+function drLose(){$('#drk').classList.remove('on');const fee=Math.min(coins,60);coins-=fee;renderQ();drGone();sfx('buzz');const H=$('#hosp');$('#hospT').innerHTML=`🚑<br>被醉漢打傷，送醫院了⋯<br><span style="font-size:16px">醫藥費 ${fee} 金幣</span>`;H.style.display='grid';H.style.background='#fff';
+  setTimeout(()=>{me.position.set(PSX+3,0,PSZ+5);me.rotation.y=0;stamina=Math.max(stamina,60);renderQ();$('#hospT').innerHTML='🏥<br>出院了！<br><span style="font-size:16px">下次遠遠看到醉漢，記得先去派出所報警</span>'},2200);setTimeout(()=>{H.style.display='none'},4400)}
+function policeAct(){if(DR.on&&!DR.met&&!DR.chase&&!DR.down){coins+=25;renderQ();sfx('fanfare');spawnFx('heart',6);drGone('警察出動把醉漢帶走了！謝謝你報案，獎勵 +25 金幣');qev('report')}
+  else{sfx('ding');say('警察先生好！',1500);toast('警察：最近夜市很平安，有狀況隨時來報案喔！')}}
+
 /* ===== 大頭貼：邀朋友＋表情同步 ===== */
 function remoteFace(r,k){if(!r.fcv){let fm=null;r.g.traverse(o=>{if(o.isMesh&&o.geometry===CG.face)fm=o});if(!fm)return;const [c,g]=canv(256,192);r.fcv={c,g,t:new THREE.CanvasTexture(c),m:fm,old:fm.material};fm.material=new THREE.MeshBasicMaterial({map:r.fcv.t,transparent:true,alphaTest:.1})}
   drawFace(r.fcv.g,k||'normal');r.fcv.t.needsUpdate=true}
@@ -1764,7 +1815,10 @@ function scReveal(all){if(!SC||SC.done)return;SC.done=true;const c=$('#scC');if(
 /* ===== 汽車展示中心：買車、改裝、車牌 ===== */
 const CARM={conv:{n:'小鎮汽車・小敞篷',p:0,max:15,d:'家裡原本的那台，輕巧好開'},sedan:{n:'夜光汽車・都會轎車',p:300,max:16,d:'四門轎車，穩穩開最舒服'},beetle:{n:'圓圓汽車・復古金龜',p:350,max:14,d:'圓滾滾超可愛的復古造型'},suv:{n:'山貓汽車・家庭休旅',p:450,max:15,d:'空間大，全家出遊都坐得下'},jeep:{n:'野狼汽車・越野吉普',p:500,max:16,d:'大輪胎加防滾架，超有冒險感'},sports:{n:'閃電汽車・超跑',p:800,max:21,d:'低趴車身，全鎮最快的車'}};
 const CARC=['#7ab8e8','#e8452c','#ffd23a','#2f9a5a','#f4f4fa','#2a2230','#ff8ad8','#7a5bd6','#ff9a2a','#5ad8d0'];
-const CAR={m:'conv',c:'#7ab8e8',w:'basic',s:false,n:null,p:'NM-0001',own:new Set(['conv']),mods:new Set(),m2:null,c2:'#f4f4fa'};
+const CAR={m:'conv',c:'#7ab8e8',w:'basic',s:false,n:null,p:'NM-0001',own:new Set(['conv']),mods:new Set(),m2:null,c2:'#f4f4fa',e:'conv'};const CUST={};
+const carDef=k=>({c:k==='conv'?'#7ab8e8':'#e8452c',w:'basic',s:false,n:null,p:k==='conv'?'NM-0001':'NM-'+String(1000+Math.floor(Math.random()*9000))});
+function cfgOf(k){if(k===CAR.e)return{m:k,c:CAR.c,w:CAR.w,s:CAR.s,n:CAR.n,p:CAR.p};if(!CUST[k])CUST[k]=carDef(k);return{m:k,...CUST[k]}}
+function setEdit(k){if(!CARM[k]||k===CAR.e)return;CUST[CAR.e]={c:CAR.c,w:CAR.w,s:CAR.s,n:CAR.n,p:CAR.p};const c=cfgOf(k);Object.assign(CAR,{c:c.c,w:c.w,s:c.s,n:c.n,p:c.p,e:k})}
 const MOTOM={scoot:{n:'小綿羊機車',p:0,max:12,c:0xff8aa8,d:'家裡原本的那台，輕巧好騎'},vespa:{n:'復古偉士牌',p:250,max:13,c:0x7ad8c0,d:'圓弧車身超復古，拍照最好看'},heavy:{n:'大重機',p:450,max:17,c:0x2a2230,d:'低沉引擎聲，騎起來最帥'}};
 const MOTO={own:new Set(['scoot']),a:'scoot',b:null};
 function buildMoto(g,k){while(g.children.length)g.remove(g.children[0]);const M=MOTOM[k]||MOTOM.scoot,col=M.c;
@@ -1789,13 +1843,13 @@ function buildCar(g,C){while(g.children.length)g.remove(g.children[0]);const col
   const pm=plateTex(C.p);[1,-1].forEach(s=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(.62,.16),pm);p.position.set(s*(L+.02),.45,0);p.rotation.y=s*PI/2;g.add(p)});
   g.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial)o.castShadow=true})}
 function vehShow(v,on){v.g.visible=on;v.t.r=on?2.6:0;if(DV!==v)v.col.off=!on}
-function applyCar(){const v=VEH.car;if(!v)return;buildCar(v.g,CAR);v.max=CARM[CAR.m].max;v.n=CARM[CAR.m].n.split('・')[1];
-  const v2=VEH.car2;if(v2){if(CAR.m2&&CAR.m2!==CAR.m&&CARM[CAR.m2]){buildCar(v2.g,{m:CAR.m2,c:CAR.c2,w:'basic',s:false,n:null,p:CAR.p,own:new Set(),mods:new Set()});v2.max=CARM[CAR.m2].max;v2.n=CARM[CAR.m2].n.split('・')[1];vehShow(v2,true)}else{CAR.m2=null;vehShow(v2,false)}}
+function applyCar(){const v=VEH.car;if(!v)return;buildCar(v.g,cfgOf(CAR.m));v.max=CARM[CAR.m].max;v.n=CARM[CAR.m].n.split('・')[1];
+  const v2=VEH.car2;if(v2){if(CAR.m2&&CAR.m2!==CAR.m&&CARM[CAR.m2]){buildCar(v2.g,cfgOf(CAR.m2));v2.max=CARM[CAR.m2].max;v2.n=CARM[CAR.m2].n.split('・')[1];vehShow(v2,true)}else{CAR.m2=null;vehShow(v2,false)}}
   const a=VEH.scoot,b=VEH.moto2;if(a&&a.g.parent){buildMoto(a.g,MOTO.a);a.max=MOTOM[MOTO.a].max;a.n=MOTOM[MOTO.a].n}
   if(b){if(MOTO.b&&MOTO.b!==MOTO.a&&MOTOM[MOTO.b]){buildMoto(b.g,MOTO.b);b.max=MOTOM[MOTO.b].max;b.n=MOTOM[MOTO.b].n;vehShow(b,true)}else{MOTO.b=null;vehShow(b,false)}}}
 function openCars(){carTab='buy';renderCars();$('#carS').classList.add('on')}
 $('#carTab').addEventListener('click',e=>{const b=e.target.closest('[data-ct]');if(!b)return;carTab=b.dataset.ct;sfx('click');renderCars()});
-function drawCarPv(){const c=$('#carPv'),g=c.getContext('2d');g.clearRect(0,0,600,300);g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(300,250,230,28,0,0,7);g.fill();const m=CAR.m,col=CAR.c,y0=230;g.save();g.translate(300,0);
+function drawCarPv(){const c=$('#carPv'),g=c.getContext('2d');g.clearRect(0,0,600,300);g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.ellipse(300,250,230,28,0,0,7);g.fill();const m=CAR.e,col=CAR.c,y0=230;g.save();g.translate(300,0);
   const body=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};g.fillStyle=col;
   if(m==='conv'){body(-170,y0-70,340,60,26);g.fillStyle='#3a3050';body(-60,y0-92,90,24,8);g.fillStyle='rgba(190,230,255,.7)';g.beginPath();g.moveTo(40,y0-70);g.lineTo(75,y0-120);g.lineTo(85,y0-118);g.lineTo(55,y0-70);g.fill()}
   else if(m==='sedan'){body(-180,y0-70,360,60,20);body(-100,y0-125,190,62,26);g.fillStyle='rgba(190,230,255,.75)';body(-88,y0-115,78,40,10);body(0,y0-115,78,40,10)}
@@ -1809,21 +1863,23 @@ function drawCarPv(){const c=$('#carPv'),g=c.getContext('2d');g.clearRect(0,0,60
   if(CAR.n){g.fillStyle=CAR.n;g.globalAlpha=.55;g.beginPath();g.ellipse(0,y0+18,200,14,0,0,7);g.fill();g.globalAlpha=1}
   g.fillStyle='#fff6ea';g.fillRect(-212,y0-50,46,18);g.fillStyle='#2a2230';g.font=`900 12px ${FONT}`;g.textAlign='center';g.fillText(CAR.p,-189,y0-37);g.restore();
   g.fillStyle='#fff6ea';g.font=`900 26px ${FONT}`;g.textAlign='center';g.fillText(CARM[m].n,300,40)}
+function carSel(){const ks=[...CAR.own].filter(k=>CARM[k]);return `<div class="og"><b>要改哪一台？</b><p class="note">每台車的烤漆、輪框、尾翼、霓虹燈和車牌都是分開的；改裝零件買過一次，每台車都能裝。</p><div class="ktv-row" style="flex-wrap:wrap;gap:6px">${ks.map(k=>`<button class="chip ${CAR.e===k?'on':''}" data-ce="${k}" style="${CAR.e===k?'background:#ffc94a;color:#3a2a5c':''}">${CAR.e===k?'✓ ':''}${CARM[k].n.split('・')[1]||CARM[k].n}${k===CAR.m?'（車位1）':k===CAR.m2?'（車位2）':''}</button>`).join('')}</div></div>`}
 function renderCars(){[...$('#carTab').children].forEach(b=>b.classList.toggle('alt',b.dataset.ct!==carTab));drawCarPv();const B=$('#carB');
-  if(carTab==='buy'){B.innerHTML='<p class="note">買了的車會停在你家的車庫（可以停 2 台汽車、2 台機車）。車位 1 的車可以改裝；換車位都免費。</p>'+Object.entries(CARM).map(([k,v])=>`<div class="carL ${CAR.m===k||CAR.m2===k?'on':''}"><div style="flex:1"><b>${v.n}</b><small>${v.d}・最高時速 ${v.max*6}</small></div>${!CAR.own.has(k)?`<button class="act" data-cbuy="${k}">${v.p} 金幣</button>`:CAR.m===k?'<small>車位 1</small>':CAR.m2===k?`<small>車位 2</small><button class="chip" data-cout="${k}">移出</button>`:`<div style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-cuse="${k}">停車位 1</button><button class="chip" data-cuse2="${k}">停車位 2</button></div>`}</div>`).join('')}
+  if(carTab==='buy'){B.innerHTML='<p class="note">買了的車會停在你家的車庫（可以停 2 台汽車、2 台機車），換車位免費。每台車可以分開改裝、換車牌，買了新車後「改裝」「車牌」會先選新車。</p>'+Object.entries(CARM).map(([k,v])=>`<div class="carL ${CAR.m===k||CAR.m2===k?'on':''}"><div style="flex:1"><b>${v.n}</b><small>${v.d}・最高時速 ${v.max*6}</small></div>${!CAR.own.has(k)?`<button class="act" data-cbuy="${k}">${v.p} 金幣</button>`:CAR.m===k?'<small>車位 1</small>':CAR.m2===k?`<small>車位 2</small><button class="chip" data-cout="${k}">移出</button>`:`<div style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-cuse="${k}">停車位 1</button><button class="chip" data-cuse2="${k}">停車位 2</button></div>`}</div>`).join('')}
   else if(carTab==='moto'){B.innerHTML='<p class="note">機車停在車庫的機車位，最多 2 台。機車可以直接騎進夜市！</p>'+Object.entries(MOTOM).map(([k,v])=>`<div class="carL ${MOTO.a===k||MOTO.b===k?'on':''}"><div style="flex:1"><b>${v.n}</b><small>${v.d}・最高時速 ${v.max*6}</small></div>${!MOTO.own.has(k)?`<button class="act" data-mbuy="${k}">${v.p} 金幣</button>`:MOTO.a===k?'<small>機車位 1</small>':MOTO.b===k?`<small>機車位 2</small><button class="chip" data-mout="${k}">移出</button>`:`<div style="display:flex;flex-direction:column;gap:4px"><button class="chip" data-muse="${k}">停機車位 1</button><button class="chip" data-muse2="${k}">停機車位 2</button></div>`}</div>`).join('')}
-  else if(carTab==='mod'){const own=k=>CAR.mods.has(k);B.innerHTML=`<div class="og"><b>烤漆顏色・30 金幣</b><div>${CARC.map(c=>`<button class="csw ${CAR.c===c?'on':''}" style="background:${c}" data-cc="${c}"></button>`).join('')}</div></div>
+  else if(carTab==='mod'){const own=k=>CAR.mods.has(k);B.innerHTML=carSel()+`<div class="og"><b>烤漆顏色・30 金幣</b><div>${CARC.map(c=>`<button class="csw ${CAR.c===c?'on':''}" style="background:${c}" data-cc="${c}"></button>`).join('')}</div></div>
      <div class="og"><b>輪框</b><div class="ktv-row" style="flex-wrap:wrap;gap:6px">${[['basic','一般輪框',0],['sport','紅色跑車輪框',60],['gold','金色輪框',120]].map(([k,n,p])=>`<button class="chip ${CAR.w===k?'on':''}" data-cw="${k}" data-p="${p}">${n}${p&&!own('w_'+k)?`・${p}`:''}</button>`).join('')}</div></div>
      <div class="og"><b>尾翼${own('spoiler')?'':'・80 金幣'}</b><div class="ktv-row" style="gap:6px"><button class="chip ${CAR.s?'on':''}" data-cs="1">裝上</button><button class="chip ${!CAR.s?'on':''}" data-cs="0">拆掉</button></div></div>
      <div class="og"><b>底盤霓虹燈${own('neon')?'':'・100 金幣（買過就能隨時換色）'}</b><div>${['#ff4ad8','#4ad8ff','#7dff6a','#ffd23a','#ff4a4a'].map(c=>`<button class="csw ${CAR.n===c?'on':''}" style="background:${c}" data-cn="${c}"></button>`).join('')}<button class="chip ${!CAR.n?'on':''}" data-cn="">關掉</button></div></div>`}
-  else{B.innerHTML=`<div class="og"><b>自選車牌・20 金幣</b><p class="note">最多 8 個字，可以用英文字母、數字和「-」。</p><input id="cpI" maxlength="8" value="${CAR.p}" style="width:100%;font-size:20px;text-align:center;letter-spacing:2px;padding:10px;border-radius:12px;border:0;text-transform:uppercase"><div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" id="cpR" style="flex:1;margin:0">隨機幸運號碼</button><button class="act" id="cpOK" style="flex:1;margin:0">換這個車牌</button></div></div>`;
+  else{B.innerHTML=carSel()+`<div class="og"><b>自選車牌・20 金幣</b><p class="note">最多 8 個字，可以用英文字母、數字和「-」。</p><input id="cpI" maxlength="8" value="${CAR.p}" style="width:100%;font-size:20px;text-align:center;letter-spacing:2px;padding:10px;border-radius:12px;border:0;text-transform:uppercase"><div style="display:flex;gap:8px;margin-top:8px"><button class="ghost" id="cpR" style="flex:1;margin:0">隨機幸運號碼</button><button class="act" id="cpOK" style="flex:1;margin:0">換這個車牌</button></div></div>`;
     $('#cpR').onclick=()=>{const L='ABCDEFGHJKLMNPRSTUVWXYZ';$('#cpI').value=L[Math.random()*L.length|0]+L[Math.random()*L.length|0]+L[Math.random()*L.length|0]+'-'+pick(['8888','6666','1688','0520','1314','7777','2026','9999','5566','0101'])};
     $('#cpOK').onclick=()=>{const v=$('#cpI').value.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8);if(!v){toast('車牌至少要 1 個字');return}if(v===CAR.p){toast('跟現在的車牌一樣喔');return}if(!pay(20))return;CAR.p=v;applyCar();toast(`新車牌「${v}」裝好了！`);renderCars()}}}
 $('#carB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.cbuy){const k=d.cbuy;if(DV&&DV.car){toast('先把車停好再來買喔');return}if(!pay(CARM[k].p))return;CAR.own.add(k);if(!CAR.m2&&CAR.m!==k){CAR.m2=k}else CAR.m=k;applyCar();sfx('fanfare');spawnFx('heart',10);toast(`恭喜交車！「${CARM[k].n}」已經停進你家車庫`)}
+  if(d.cbuy){const k=d.cbuy;if(DV&&DV.car){toast('先把車停好再來買喔');return}if(!pay(CARM[k].p))return;CAR.own.add(k);if(!CAR.m2&&CAR.m!==k){CAR.m2=k}else CAR.m=k;setEdit(k);applyCar();sfx('fanfare');spawnFx('heart',10);toast(`恭喜交車！「${CARM[k].n}」已經停進你家車庫`)}
   else if(d.cuse||d.cuse2||d.cout){if(DV&&DV.car){toast('先把車停回車庫再換喔');return}if(d.cuse){if(CAR.m2===d.cuse)CAR.m2=CAR.m;CAR.m=d.cuse}else if(d.cuse2)CAR.m2=d.cuse2;else CAR.m2=null;applyCar();sfx('click');toast('車庫已經換好了')}
   else if(d.mbuy){const k=d.mbuy;if(DV&&!DV.car){toast('先把機車停好再來買喔');return}if(!pay(MOTOM[k].p))return;MOTO.own.add(k);if(!MOTO.b&&MOTO.a!==k)MOTO.b=k;else MOTO.a=k;applyCar();sfx('fanfare');spawnFx('heart',10);toast(`恭喜！「${MOTOM[k].n}」已經停進你家車庫`)}
   else if(d.muse||d.muse2||d.mout){if(DV&&!DV.car){toast('先把機車停回車庫再換喔');return}if(d.muse){if(MOTO.b===d.muse)MOTO.b=MOTO.a;MOTO.a=d.muse}else if(d.muse2)MOTO.b=d.muse2;else MOTO.b=null;applyCar();sfx('click');toast('車庫已經換好了')}
+  else if(d.ce){setEdit(d.ce);sfx('click')}
   else if(d.cc){if(d.cc===CAR.c)return;if(!pay(30))return;CAR.c=d.cc;applyCar();toast('烤漆完成！')}
   else if(d.cw){const k=d.cw,p=+d.p;if(p&&!CAR.mods.has('w_'+k)){if(!pay(p))return;CAR.mods.add('w_'+k)}CAR.w=k;applyCar();sfx('click')}
   else if(d.cs!=null){if(d.cs==='1'&&!CAR.mods.has('spoiler')){if(!pay(80))return;CAR.mods.add('spoiler')}CAR.s=d.cs==='1';applyCar();sfx('click')}
@@ -2098,7 +2154,7 @@ gS.addEventListener('click',()=>{if(!gFree){if(stamina<8){gM.textContent='太累
 /* ================= 存檔 ================= */
 const SKEY='nightmarket-save-v1';let lastLocal='',lastDb='',dbDoc=null,dbReady=false,dbBusy=false,resetting=false,saved=null;
 const HEX=/^#[0-9a-fA-F]{6}$/;
-function snap(){return{v:1,mv:1,books:[...booksOwned],pz:puzzleLv,claims:[...claims],coins,stamina,bag:{...bag},eaten:[...eaten],played:[...played],rides:[...rides],owned:[...owned],look:{...look},q:QR,furnOwned:{...furnOwned},fridge:{...FRIDGE},sec:{...SECRET},trash,trashT:Math.round(trashT),badges:[...badges],tickets:myTickets.slice(-60),lt:LT,stk:STK,lt2:L2.slice(-40),car:{...CAR,own:[...CAR.own],mods:[...CAR.mods]},moto:{own:[...MOTO.own],a:MOTO.a,b:MOTO.b},
+function snap(){return{v:1,mv:1,books:[...booksOwned],pz:puzzleLv,claims:[...claims],coins,stamina,bag:{...bag},eaten:[...eaten],played:[...played],rides:[...rides],owned:[...owned],look:{...look},q:QR,furnOwned:{...furnOwned},fridge:{...FRIDGE},sec:{...SECRET},trash,trashT:Math.round(trashT),badges:[...badges],tickets:myTickets.slice(-60),lt:LT,stk:STK,lt2:L2.slice(-40),car:{...CAR,own:[...CAR.own],mods:[...CAR.mods],cust:CUST},moto:{own:[...MOTO.own],a:MOTO.a,b:MOTO.b},
   hr:HR,hv:2,placed:placed.map(p=>({id:p.id,x:p.x,z:p.z,rot:p.rot})),pos:inHome?null:[+me.position.x.toFixed(1),+me.position.z.toFixed(1)],t:Date.now()}}
 function applySave(s){try{if(!s||s.v!==1)return false;
   if(s.fridge&&typeof s.fridge==='object'){FRIDGE={};Object.entries(s.fridge).forEach(([k,v])=>{if(COLD.has(k)&&Number.isFinite(v)&&v>0)FRIDGE[k]=Math.min(99,Math.floor(v))})}
@@ -2117,6 +2173,10 @@ function applySave(s){try{if(!s||s.v!==1)return false;
   if(L.body==='q'||KN[L.body]||isMiniB(L.body))look.body=L.body;if(!s.mv&&look.body==='q'){look.body='m_female-b';setTimeout(()=>toast('人物換成新的精緻角色了！打開衣櫃可以挑 20 種角色'),2500)}const own=(id,c)=>id&&ITEMS[id]&&ITEMS[id].c===c&&owned.has(id);look.top=own(L.top,'top')?L.top:'tee';['hat','glasses','bag','shoes'].forEach(c=>look[c]=own(L[c],c)?L[c]:null);applyLook(me,look);
   if(s.furnOwned){Object.keys(furnOwned).forEach(k=>delete furnOwned[k]);Object.entries(s.furnOwned).forEach(([k,v])=>{if(FURN[k]&&Number.isFinite(v)&&v>0)furnOwned[k]=Math.round(v)})}
   if(s.car&&typeof s.car==='object'){const c=s.car;if(CARM[c.m])CAR.m=c.m;if(/^#[0-9a-f]{6}$/i.test(c.c||''))CAR.c=c.c;if(['basic','sport','gold'].includes(c.w))CAR.w=c.w;CAR.s=!!c.s;CAR.n=/^#[0-9a-f]{6}$/i.test(c.n||'')?c.n:null;if(typeof c.p==='string')CAR.p=c.p.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8)||CAR.p;if(Array.isArray(c.own))CAR.own=new Set(c.own.filter(k=>CARM[k]).concat('conv'));if(Array.isArray(c.mods))CAR.mods=new Set(c.mods);CAR.m2=CARM[c.m2]&&CAR.own.has(c.m2)?c.m2:null;if(/^#[0-9a-f]{6}$/i.test(c.c2||''))CAR.c2=c.c2;
+    const okC=v=>v&&typeof v==='object'?{c:/^#[0-9a-f]{6}$/i.test(v.c||'')?v.c:'#e8452c',w:['basic','sport','gold'].includes(v.w)?v.w:'basic',s:!!v.s,n:/^#[0-9a-f]{6}$/i.test(v.n||'')?v.n:null,p:typeof v.p==='string'&&v.p?v.p.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8):'NM-0001'}:null;
+    if(c.cust&&typeof c.cust==='object')Object.keys(c.cust).forEach(k=>{if(CARM[k]){const v=okC(c.cust[k]);if(v)CUST[k]=v}});
+    if(CARM[c.e]&&CAR.own.has(c.e))CAR.e=c.e;
+    else{const bought=CAR.m!=='conv'?CAR.m:CAR.m2;if(bought){CAR.e=bought;CUST.conv=carDef('conv');if(CAR.m2&&CAR.m2!==bought)CUST[CAR.m2]={...carDef(CAR.m2),c:CAR.c2}}else CAR.e=CAR.m;}
     if(s.moto&&typeof s.moto==='object'){const mo=s.moto;if(Array.isArray(mo.own))MOTO.own=new Set(mo.own.filter(k=>MOTOM[k]).concat('scoot'));MOTO.a=MOTOM[mo.a]&&MOTO.own.has(mo.a)?mo.a:'scoot';MOTO.b=MOTOM[mo.b]&&MOTO.own.has(mo.b)?mo.b:null}applyCar()}
   if(Array.isArray(s.lt2)){L2.length=0;s.lt2.forEach(t=>{if(t&&Array.isArray(t.n)&&t.n.length===3&&typeof t.d==='string')L2.push({n:t.n.map(x=>clamp(Math.round(x),1,10)),d:t.d,c:!!t.c,w:+t.w||0})})}
   if(Number.isFinite(s.hr)){HR=clamp(Math.floor(s.hr),1,HRMAX);buildRooms()}
@@ -2359,14 +2419,16 @@ function drawTV(now){if(!tvOn())return;const c=$('#tvC'),g=c.getContext('2d'),t=
 
 /* ================= 遊戲說明 ================= */
 const GUIDE_INIT=1;
-const NEWSV2='2026-12-14b';
-const UPD=[['12/14 大更新',['🏎️ 卡丁車賽道變長了！可以按「邀朋友一起比賽」，線上朋友一起倒數開跑，最快跑完 3 圈的人贏 30 金幣。','🧑‍🍳 朋友在小吃攤打工時，走過去點餐就能跟朋友點，朋友做好會直接送到你手上；打工的人做對還有 8 金幣小費。','📸 拍大頭貼可以邀請線上朋友一起入鏡，4 張的表情都可以自己選。','📚 書店新增繪本《路克和心裡的情緒雲》，有配音可以聽。','🚗 汽車展示中心搬到郊外兜風路線北邊，家旁邊改成「我的車庫」：可以停 2 台汽車、2 台機車，展示中心新增「機車」可以買。','🎰 樂透改成開 4 個號碼，大約每 3 張就有 1 張中獎；刮刮樂新增「安慰獎 50」，超過一半的機會會中獎。','⚖️ 卡丁車獎金調整：改成跑完 3 圈依總時間給獎金，不再每圈發錢。']],
+const NEWSV2='2026-12-16a';
+const UPD=[['12/16 更新',['🍺 突發狀況：KTV 門口偶爾會出現醉漢來要錢！可以給錢、打回去（挑戰），或遠遠看到就去美食區西北邊的「夜市派出所」報警拿獎勵。打贏後警察會來，要躲 18 秒；打輸會被送醫院付醫藥費。','🎠 玩遊樂設施（旋轉木馬、咖啡杯、摩天輪、海盜船、卡丁車）時，可以拖曳畫面轉視角，雙指或右邊 ＋／－ 放大縮小。','🚗 每台車的烤漆、輪框、尾翼、霓虹燈和車牌都分開了。改裝和車牌會先選你買的那台車；原本的小敞篷維持標配。']],
+ ['12/14 大更新',['🏎️ 卡丁車賽道變長了！可以按「邀朋友一起比賽」，線上朋友一起倒數開跑，最快跑完 3 圈的人贏 30 金幣。','🧑‍🍳 朋友在小吃攤打工時，走過去點餐就能跟朋友點，朋友做好會直接送到你手上；打工的人做對還有 8 金幣小費。','📸 拍大頭貼可以邀請線上朋友一起入鏡，4 張的表情都可以自己選。','📚 書店新增繪本《路克和心裡的情緒雲》，有配音可以聽。','🚗 汽車展示中心搬到郊外兜風路線北邊，家旁邊改成「我的車庫」：可以停 2 台汽車、2 台機車，展示中心新增「機車」可以買。','🎰 樂透改成開 4 個號碼，大約每 3 張就有 1 張中獎；刮刮樂新增「安慰獎 50」，超過一半的機會會中獎。','⚖️ 卡丁車獎金調整：改成跑完 3 圈依總時間給獎金，不再每圈發錢。']],
  ['12/14 修正',['房間之間的門口可以直接走過去了。','手機比較不容易因為記憶體不足而白屏。']]];
 function openNews(){$('#nwB').innerHTML=UPD.map(([h,ps],i)=>`<details${i?'':' open'}><summary>${h}</summary><ul>${ps.map(p=>`<li>${p}</li>`).join('')}</ul></details>`).join('');$('#news').classList.add('on');try{localStorage.setItem('nm-news',NEWSV2)}catch(_){}$('#newsB').classList.remove('unread')}
 const newsSeen=()=>{try{return localStorage.getItem('nm-news')===NEWSV2}catch(_){return true}};
-const GUIDE=[['📢 最新公告',UPD[0][1]],['基本操作',['左下角的搖桿控制走路；電腦也可以用 WASD 或方向鍵。','拖曳畫面可以轉鏡頭，雙指縮放或右邊的 ＋／－ 可以拉近拉遠。','走到攤位、設施或物品旁邊，畫面下方會出現按鈕，按下去就能互動。','左上角的「美食區、遊樂區、遊樂設施、我家」可以直接傳送過去；點一下「夜市小鎮」標題可以把面板收起來。']],
+const GUIDE=[['📢 最新公告',UPD[0][1]],['基本操作',['左下角的搖桿控制走路；電腦也可以用 WASD 或方向鍵。','拖曳畫面可以轉鏡頭，雙指縮放或右邊的 ＋／－ 可以拉近拉遠；坐遊樂設施、開卡丁車時也可以。','走到攤位、設施或物品旁邊，畫面下方會出現按鈕，按下去就能互動。','左上角的「美食區、遊樂區、遊樂設施、我家」可以直接傳送過去；點一下「夜市小鎮」標題可以把面板收起來。']],
  ['金幣和體力',['吃東西、玩遊戲、坐設施都要花金幣；沒錢就去小吃攤打工。','走路、玩遊戲會用掉體力；吃東西、回家睡覺、泡澡、坐沙發可以恢復。']],
  ['地圖',['中央：大聖誕樹廣場，樹前有抽獎投遞桶和公告欄；晚上 7 點後會下雪，12/24、12/25 聖誕老人會來發禮物。','北邊：美食區（11 種小吃，含棉花糖、章魚燒），最北邊是福德宮。','東邊：遊戲區（射氣球、套圈圈、撈金魚、吊酒瓶、打彈珠、麻將、拼圖、彩券行）；從拱門往北走是電子遊樂場（投籃機、夾娃娃機、扭蛋機、拍大頭貼）。','南邊：遊樂設施區（旋轉木馬、長長的卡丁車賽道、咖啡杯、摩天輪、海盜船、搖搖車）。','家旁邊：我的車庫（2 台汽車、2 台機車）。沿郊外兜風路線往北：汽車展示中心（買車、買機車、改裝、自選車牌）。','西邊：休閒購物區（家具行、衣服包包、帽子飾品、玩具店、童書區、鞋子專賣、聖誕市集、KTV、柑仔店），再往西是停車場和你的家。']],
+ ['突發狀況：醉漢',['KTV 門口偶爾會出現搖搖晃晃的醉漢，靠近會擋路要 30 金幣。','可以給錢、轉身跑走，或「打回去」：紅色指針跑到綠色區時按出拳，打中 3 次就贏，被打 3 次就輸。','打贏後警察會來，要躲開 18 秒（跑回家也算），躲過撿到 30 金幣，被抓到罰 50。打輸會送醫院，付 60 金幣醫藥費。','遠遠看到醉漢，可以先去美食區西北邊的「夜市派出所」報警，警察會把他帶走，你拿 25 金幣獎勵。']],
  ['每日任務和隱藏關卡',['按「今日任務」展開清單，每天 8 個任務，完成有金幣；全部完成可以馬上換一批。','清單最下面有「隱藏關卡」：招財貓、設施挑戰、拼圖隱藏關⋯⋯慢慢探索就會發現。']],
  ['打工',['在小吃攤按「打工」。客人會排隊，頭上會顯示要點什麼，照著選好再按「出餐」。','做對越多薪水越高；讓客人等太久，他就會走掉。']],
  ['遊樂設施挑戰',['每種設施都有挑戰關卡，看畫面下方的黃色按鈕，例如旋轉木馬要在金環出現時按「抓金環」。']],
@@ -2536,6 +2598,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
     const nx=g.position.x+Math.sin(v.yaw)*v.speed*dt,nz=g.position.z+Math.cos(v.yaw)*v.speed*dt,np={x:nx,z:nz};collide(np,v.r);np.x=clamp(np.x,-104,47);np.z=clamp(np.z,-67,47);if(!lotGate(v,g,np)){np.x=g.position.x;np.z=g.position.z;v.speed*=-.25}
     if(Math.hypot(np.x-nx,np.z-nz)>Math.abs(v.speed*dt)*.5)v.speed*=Math.max(0,1-dt*8);g.position.x=np.x;g.position.z=np.z;g.rotation.y=v.yaw+v.ro;engineTick(Math.abs(v.speed));
     P.set(g.position.x+Math.sin(v.yaw)*v.seat,v.sy,g.position.z+Math.cos(v.yaw)*v.seat);me.rotation.set(0,v.yaw,0);sit(me);if(v.v==='騎車')me.userData.P.arms.forEach(a=>a.rotation.x=-1.1)}
+  try{drTick(dt)}catch(e){console.warn(e)}
   if(W.visible){walkers.forEach(o=>{const w=o.g;if(o.a==='ring'){o.ang+=o.dir*o.sp*dt/7.5;const nx=Math.cos(o.ang)*7.5,nz=Math.sin(o.ang)*7.5;w.rotation.y=Math.atan2(nx-w.position.x,nz-w.position.z);w.position.set(nx,0,nz)}
       else{const dx=o.tx-w.position.x,dz=o.tz-w.position.z,d=Math.hypot(dx,dz);if(d<.3)newT(o);else{w.position.x+=dx/d*o.sp*dt;w.position.z+=dz/d*o.sp*dt;w.rotation.y=Math.atan2(dx,dz)}}
       if(w.userData.mixer)w.userData.mixer.update(dt*o.sp/1.3);else{w.userData.ph+=dt*o.sp*6;swing(w,.5,w.userData.ph)}});
@@ -2548,14 +2611,17 @@ function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
     if(p.life<=0){me.remove(p.sp);p.m.dispose();parts.splice(i,1);continue}p.sp.position.x+=p.vx*dt;p.sp.position.y+=p.vy*dt;p.sp.position.z+=p.vz*dt;p.m.opacity=p.life/p.max;p.sp.scale.multiplyScalar(1+p.grow*dt)}
   /* 鏡頭 */
   const cyw=Math.cos(camS.yaw),syw=Math.sin(camS.yaw),cp=Math.cos(camS.pitch),spch=Math.sin(camS.pitch);let k=5;
-  if(mode==='kart'){camT.set(P.x-Math.sin(K.yaw)*5.6,3.4,P.z-Math.cos(K.yaw)*5.6);camL.set(P.x+Math.sin(K.yaw)*3,.5,P.z+Math.cos(K.yaw)*3);k=6}
+  const zf=clamp(camS.dist/20,.4,2.4),RM=mode==='carousel'||mode==='kiddie'||mode==='rideX'||mode==='kart';
+  if(mode!==camLM){const was=['carousel','kiddie','rideX','kart'].includes(camLM);camLM=mode;if(RM){camS.pitch=.42;camS.dragT=0;camS.wd=camS.dist;camS.dist=20;if(mode==='rideX'&&R2&&R2.kind==='wheel')camS.yaw=-.27}else if(was){camS.pitch=.8;if(camS.wd)camS.dist=camS.wd}}
+  const orb=(base,ly)=>{const d=base*zf,c2=Math.cos(camS.pitch),s2=Math.sin(camS.pitch);camT.set(P.x+syw*c2*d,P.y+ly+s2*d,P.z+cyw*c2*d);camL.set(P.x,P.y+ly,P.z)};
+  if(mode==='kart'){if(performance.now()-(camS.dragT||0)<2500){orb(6.4,.8);k=6}else{camS.yaw=K.yaw+PI;camS.pitch=.42;const d=5.6*zf;camT.set(P.x-Math.sin(K.yaw)*d,.6+2.8*zf,P.z-Math.cos(K.yaw)*d);camL.set(P.x+Math.sin(K.yaw)*3,.5,P.z+Math.cos(K.yaw)*3);k=6}}
   else if(mode==='drive'&&DV){if(performance.now()-(camS.dragT||0)>2500&&Math.abs(DV.speed)>1.5){const tg=DV.yaw+PI;camS.yaw+=Math.atan2(Math.sin(tg-camS.yaw),Math.cos(tg-camS.yaw))*Math.min(1,dt*1.8)}
     const d=Math.max(4.5,camS.dist*.45);camT.set(P.x+syw*cp*d,P.y+1+spch*d,P.z+cyw*cp*d);camL.set(P.x,P.y+.9,P.z);k=5}
   else if(mode==='work'&&work){const g=work.d.g;camT.copy(g.localToWorld(tmp.set(.8,6.6,-2.6)));camL.copy(g.localToWorld(tmp.set(0,-.6,8)))}
   else if(mode==='sitf'&&sitP&&sitP.id==='bath'){camT.set(P.x+3.4,P.y+3.4,P.z+4.2);camL.set(P.x,P.y+.6,P.z);k=4}
   else if(mode==='closet'||(mode==='walk'&&faceT>0)||mode==='sleep'&&false){const dd=mode==='closet'?10:5.8;camT.set(P.x+syw*dd,mode==='closet'?2.6:2.7,P.z+cyw*dd);camL.set(P.x,mode==='closet'?-.35:1.45,P.z)}
-  else if(mode==='carousel'||mode==='kiddie'){camT.set(P.x+syw*4.6,P.y+2.2,P.z+cyw*4.6);camL.set(P.x,P.y+.9,P.z);k=4}
-  else if(mode==='rideX'&&R2){if(R2.kind==='cups'){camT.set(P.x+syw*5.2,P.y+3,P.z+cyw*5.2);camL.set(P.x,P.y+.8,P.z);k=4}else if(R2.kind==='wheel'){camT.set(P.x-1.2,P.y+2.1,P.z+4.4);camL.set(P.x,P.y+.9,P.z);k=6}else{camT.set(P.x+syw*8+2,P.y+3.4,P.z+cyw*8);camL.set(P.x,P.y+.8,P.z);k=4}}
+  else if(mode==='carousel'||mode==='kiddie'){if(mode==='carousel'&&performance.now()-(camS.dragT||0)>2500){const tg=Math.atan2(P.x-CRC[0],P.z-CRC[1])+.35;camS.yaw+=Math.atan2(Math.sin(tg-camS.yaw),Math.cos(tg-camS.yaw))*Math.min(1,dt*3)}orb(5.8,.9);k=4}
+  else if(mode==='rideX'&&R2){if(R2.kind==='cups'){orb(5.8,.8);k=4}else if(R2.kind==='wheel'){orb(4.7,.9);k=6}else{orb(8.6,.8);k=4}}
   else if(mode==='deco'){const DR=RDEF[decoRoom]||RDEF[0],d=camS.dist+9,pc=Math.max(camS.pitch,.75),sh=$('#sheet').classList.contains('mini')?0:3.2,ox=HX+DR.x+syw*sh,oz=DR.z+cyw*sh;camT.set(ox+syw*Math.cos(pc)*d,Math.sin(pc)*d,oz+cyw*Math.cos(pc)*d);camL.set(ox,0,oz)}
   else{camT.set(P.x+syw*cp*camS.dist,P.y+1+spch*camS.dist,P.z+cyw*cp*camS.dist);camL.set(P.x,P.y+1.1,P.z)}
   cam.position.lerp(camT,Math.min(1,dt*k));camLs.lerp(camL,Math.min(1,dt*7));cam.lookAt(camLs);
