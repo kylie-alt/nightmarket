@@ -118,6 +118,7 @@ body.deco .sheet{max-height:36vh}body.deco .sheet.mini{max-height:none}body.deco
     <button class="tb card" id="chatB" aria-label="留言板"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6ea" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z" fill="#62c894"/><path d="M8 10h8" /></svg>留言<i class="dot"></i></button>
     <button class="tb card" id="sndB" aria-label="切換聲音"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6ea" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffc94a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span id="sndL" style="font-size:11px">聲音開</span></button>
     <button class="tb card" id="newsB" aria-label="最新公告"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6ea" stroke-width="2" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6l-7 4z" fill="#ff8a3d"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5"/></svg>公告<i class="dot"></i></button>
+    <button class="tb card" id="emoB" aria-label="表情"><span style="font-size:22px;line-height:1">😊</span>表情</button>
     <button class="tb card" id="helpB" aria-label="遊戲說明"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6ea" stroke-width="2"><circle cx="12" cy="12" r="9" fill="#2f9a5a"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6" fill="#fff6ea"/></svg><span>說明</span></button>
     <button class="tb card" id="decoB" aria-label="佈置"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6ea" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z" fill="#ff8aa8"/><rect x="9" y="13" width="6" height="7" fill="#ffc94a"/></svg>佈置</button>
   </div>
@@ -276,6 +277,7 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
 <div id="news" class="modal"><div class="box"><h2>📢 最新公告</h2><div id="nwB" class="gd" style="text-align:left"></div><button class="ghost" data-close>我知道了</button></div></div>
 <div id="drk" class="modal"><div class="box"><h2 id="drH">🍺 醉漢擋路</h2><div id="drB"></div></div></div>
 <div id="hosp" style="position:fixed;inset:0;z-index:60;background:#fff;display:none;place-items:center;text-align:center;color:#3a2a5c;font-weight:900;font-size:22px;padding:24px"><div id="hospT"></div></div>
+<div id="emoP" class="card hud" style="display:none;left:50%;transform:translateX(-50%);bottom:calc(max(24px,env(safe-area-inset-bottom)) + 150px);padding:10px;width:min(340px,94vw);z-index:12"><div style="font-weight:900;color:var(--gold);font-size:13px;margin:0 0 6px 4px">換個表情（其他玩家也看得到）</div><div id="emoL" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px"></div></div>
 <div id="who" class="modal"><div class="box"><h2>線上玩家</h2><p class="note">點「去找他」會直接走到他旁邊。在自己家裡的人別人看不到喔。</p><div id="whoL"></div>
   <div class="emo" style="margin-top:10px"><button class="chip" data-emo="哈囉大家！">哈囉大家！</button><button class="chip" data-emo="一起去聖誕樹！">一起去聖誕樹！</button><button class="chip" data-emo="誰要來比賽？">誰要來比賽？</button></div>
   <button class="ghost" data-close>關閉</button></div></div>
@@ -431,7 +433,7 @@ const booksOwned=new Set();let puzzleLv=0;
 const STYLES=[['short','短髮'],['pony','馬尾'],['bun','丸子頭'],['long','長髮']];
 const HAIRC=['#4a2a18','#1f1418','#9a6a3a','#e0b050','#f08aa8'],SKINC=['#ffe6d0','#ffd6b4','#eab48e','#bc8460'];
 const TOPC=['#4a8ef0','#f0584a','#f5c84e','#62c894','#e877d8','#fff6ea'],PANTC=['#4a3a68','#344a80','#56566a','#9a6a3a','#d6c6ae'];
-const look={skin:'#ffdcc0',hair:'#4a2a18',style:'short',top:'tee',topColor:'#4a8ef0',pants:'#4a3a68',hat:null,glasses:null,bag:null,shoes:null,body:'m_female-b'};
+const look={skin:'#ffdcc0',hair:'#4a2a18',style:'long',top:'tee',topColor:'#ff8ab8',pants:'#4a3a68',hat:null,glasses:null,bag:null,shoes:null,body:'q'};
 const KAY={chars:[],clips:{},names:[],state:'loading',err:''};
 const MININ=['female-a','female-b','female-c','female-d','female-e','female-f','male-a','male-b','male-c','male-d','male-e','male-f','male-g','knight','soldier','raider','worker','robot','alien','zombie'],
  MINIL=['小琪','小美','小芳','小雅','小萱','小婷','阿明','阿伯','警察','上班族','博士','小志','船長','騎士','阿兵哥','探險家','工人','機器人','外星人','殭屍'];
@@ -749,30 +751,33 @@ const CG={antB:new THREE.CylinderGeometry(.03,.04,.3,6),antS:new THREE.CylinderG
  skirt:new THREE.CylinderGeometry(.28,.5,.4,20,1,true),bib:rgeo(.36,.3,.05,.02),wingG:new THREE.SphereGeometry(.24,12,10),earS:new THREE.SphereGeometry(.085,10,8),lock:CAP(.06,.14),collar:new THREE.TorusGeometry(.17,.035,6,20),sole:new THREE.CylinderGeometry(.12,.12,.045,12),
  heartG:(()=>{const h=new THREE.Shape();h.moveTo(0,-.08);h.bezierCurveTo(-.13,.0,-.07,.1,0,.04);h.bezierCurveTo(.07,.1,.13,0,0,-.08);return new THREE.ShapeGeometry(h)})(),pouch:rgeo(.24,.2,.12,.04),pack:rgeo(.5,.52,.26,.1),pEar:new THREE.SphereGeometry(.08,8,6),snout:new THREE.SphereGeometry(.1,8,6)};
 const STRIPE=(()=>{const[c,g]=canv(32,32);g.fillStyle='#fff6ea';g.fillRect(0,0,32,32);g.fillStyle='#2a4a8a';g.fillRect(0,0,32,9);g.fillRect(0,16,32,9);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);return new THREE.MeshStandardMaterial({map:t,roughness:.8})})();
-const OUTM=new THREE.MeshBasicMaterial({color:0x3a2440,side:THREE.BackSide});
+const OUTM=new THREE.MeshBasicMaterial({color:0x3a2440,side:THREE.BackSide,visible:false});
 const ALOHA=(()=>{const[c,g]=canv(64,64);g.fillStyle='#2a7fd4';g.fillRect(0,0,64,64);[[12,14,'#ff4a5a'],[44,10,'#ffd23a'],[30,36,'#ff8ac0'],[8,50,'#ffd23a'],[52,48,'#ff4a5a']].forEach(([x,y,col])=>{g.fillStyle=col;for(let i=0;i<5;i++){const a=i*PI*.4;g.beginPath();g.arc(x+Math.cos(a)*4,y+Math.sin(a)*4,4,0,7);g.fill()}g.fillStyle='#fff6ea';g.beginPath();g.arc(x,y,2,0,7);g.fill()});
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return new THREE.MeshStandardMaterial({map:t,roughness:.8})})();
-function drawFace(g,k){g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,128,96);g.lineCap='round';g.lineJoin='round';g.lineWidth=5;const ink='#3a1a2a';g.strokeStyle=ink;g.fillStyle=ink;
-  if(k!=='yuck'){g.fillStyle=k==='spicy'?'rgba(255,60,60,.9)':'rgba(255,130,150,.6)';[22,106].forEach(x=>{g.beginPath();g.ellipse(x,60,12,7,0,0,7);g.fill()})}
-  g.fillStyle=ink;
-  if(k==='normal'||k==='wow'){const r=k==='wow'?11:9.5;[40,88].forEach(x=>{g.fillStyle=ink;g.beginPath();g.ellipse(x,44,r*.82,r,0,0,7);g.fill();const ir=g.createLinearGradient(0,44-r,0,44+r);ir.addColorStop(0,'#3a1a2a');ir.addColorStop(1,'#9a5a3a');g.fillStyle=ir;g.beginPath();g.ellipse(x,46,r*.6,r*.72,0,0,7);g.fill();g.fillStyle='#1a0a14';g.beginPath();g.ellipse(x,46,r*.28,r*.34,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(x+2.6,39.5,3.2,3.6,0,0,7);g.fill();g.beginPath();g.arc(x-2.4,50,1.6,0,7);g.fill()})}
-  else if(k==='love'){g.fillStyle='#ff3a5a';[40,88].forEach(x=>{g.beginPath();g.moveTo(x,53);g.bezierCurveTo(x-15,42,x-8,29,x,37);g.bezierCurveTo(x+8,29,x+15,42,x,53);g.fill()})}
-  else if(k==='spicy'){g.beginPath();g.moveTo(32,36);g.lineTo(46,44);g.lineTo(32,52);g.moveTo(96,36);g.lineTo(82,44);g.lineTo(96,52);g.stroke()}
-  else if(k==='yuck'){g.beginPath();g.moveTo(30,46);g.lineTo(50,42);g.moveTo(78,42);g.lineTo(98,46);g.stroke();g.strokeStyle='rgba(90,160,90,.8)';g.beginPath();g.moveTo(28,58);g.lineTo(48,58);g.moveTo(80,58);g.lineTo(100,58);g.stroke();g.strokeStyle=ink}
-  else if(k==='sleep'){[40,88].forEach(x=>{g.beginPath();g.arc(x,42,9,PI*.15,PI*.85);g.stroke()})}
-  else{[40,88].forEach(x=>{g.beginPath();g.arc(x,50,9,PI*1.15,PI*1.85);g.stroke()})}
-  if(k!=='sleep'&&k!=='spicy'&&k!=='yuck'){g.strokeStyle='rgba(58,26,42,.75)';g.lineWidth=3;[40,88].forEach(x=>{g.beginPath();g.moveTo(x-8,k==='wow'?25:28);g.quadraticCurveTo(x,k==='wow'?20:24,x+8,k==='wow'?25:28);g.stroke()});g.strokeStyle=ink;g.lineWidth=5}
-  if(k!=='yuck'){g.fillStyle='rgba(200,110,110,.55)';g.beginPath();g.ellipse(64,55,2.6,1.8,0,0,7);g.fill();g.fillStyle=ink}
-  if(k==='normal'||k==='sleep'){g.beginPath();g.arc(64,60,8,.15*PI,.85*PI);g.stroke()}
-  else if(k==='happy'||k==='love'){g.fillStyle='#8a1a2a';g.beginPath();g.moveTo(50,60);g.arc(64,60,14,0,PI);g.closePath();g.fill();g.fillStyle='#ff8a9a';g.beginPath();g.ellipse(64,69,7,4,0,0,7);g.fill()}
-  else if(k==='chewA'){g.fillStyle='#8a1a2a';g.beginPath();g.ellipse(64,66,8,6,0,0,7);g.fill()}
-  else if(k==='chewB'){g.beginPath();g.moveTo(56,66);g.lineTo(72,66);g.stroke()}
-  else if(k==='spicy'){g.fillStyle='#8a1a2a';g.beginPath();g.ellipse(64,68,15,12,0,0,7);g.fill();g.fillStyle='#ff4a5a';g.beginPath();g.ellipse(64,80,8,7,0,0,7);g.fill();
-    g.fillStyle='#7ac8ff';g.beginPath();g.moveTo(112,14);g.quadraticCurveTo(122,32,112,36);g.quadraticCurveTo(102,32,112,14);g.fill()}
-  else if(k==='yuck'){g.beginPath();g.moveTo(46,68);g.quadraticCurveTo(52,62,58,68);g.quadraticCurveTo(64,74,70,68);g.quadraticCurveTo(76,62,82,68);g.stroke()}
-  else if(k==='wow'){g.beginPath();g.arc(64,68,8,0,7);g.stroke()}}
+function drawFace(g,k){g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,128,96);g.lineCap='round';g.lineJoin='round';const ink='#2a1a2a',L=[42,46],R=[86,46];
+  const oval=([x,y],rx=8.5,ry=10.5)=>{g.fillStyle=ink;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();const gr=g.createLinearGradient(0,y-ry,0,y+ry);gr.addColorStop(0,'#2a1a2a');gr.addColorStop(1,'#7a4a3a');g.fillStyle=gr;g.beginPath();g.ellipse(x,y+1.5,rx*.72,ry*.72,0,0,7);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.ellipse(x-2.8,y-3.6,2.9,3.4,-.3,0,7);g.fill();g.beginPath();g.arc(x+2.6,y+3.6,1.5,0,7);g.fill()};
+  const arc=([x,y],up=1,w=9)=>{g.strokeStyle=ink;g.lineWidth=3.4;g.beginPath();up?g.arc(x,y+4,w,Math.PI*1.15,Math.PI*1.85):g.arc(x,y-6,w,Math.PI*.15,Math.PI*.85);g.stroke()};
+  const blush=(a=.5)=>{g.fillStyle=`rgba(255,110,140,${a})`;[22,106].forEach(x=>{g.beginPath();g.ellipse(x,62,11,6,0,0,7);g.fill()})};
+  const mouth=t=>{g.strokeStyle='#8a3a4a';g.fillStyle='#c8404a';g.lineWidth=2.6;g.beginPath();
+    if(t==='smile'){g.moveTo(58,66);g.quadraticCurveTo(64,72,70,66);g.stroke()}else if(t==='open'){g.moveTo(55,64);g.quadraticCurveTo(64,82,73,64);g.closePath();g.fill();g.fillStyle='#ff8aa0';g.beginPath();g.ellipse(64,72,4.5,2.6,0,0,7);g.fill()}
+    else if(t==='o'){g.ellipse(64,70,4,5,0,0,7);g.fill()}else if(t==='pout'){g.moveTo(60,70);g.quadraticCurveTo(64,66,68,70);g.stroke()}else if(t==='angry'){g.moveTo(57,71);g.quadraticCurveTo(64,64,71,71);g.stroke()}
+    else if(t==='wavy'){g.moveTo(54,69);g.quadraticCurveTo(59,64,64,69);g.quadraticCurveTo(69,74,74,69);g.stroke()}else if(t==='cat'){g.moveTo(56,66);g.quadraticCurveTo(60,71,64,66);g.quadraticCurveTo(68,71,72,66);g.stroke()}};
+  const heart=([x,y],sc=1)=>{g.fillStyle='#ff3a6a';g.beginPath();g.moveTo(x,y+8*sc);g.bezierCurveTo(x-14*sc,y-2*sc,x-8*sc,y-14*sc,x,y-6*sc);g.bezierCurveTo(x+8*sc,y-14*sc,x+14*sc,y-2*sc,x,y+8*sc);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-4*sc,y-6*sc,2*sc,0,7);g.fill()};
+  if(k==='happy'){arc(L);arc(R);blush(.65);mouth('open')}
+  else if(k==='laugh'){g.strokeStyle=ink;g.lineWidth=3.4;[[L,1],[R,-1]].forEach(([[x,y],d])=>{g.beginPath();g.moveTo(x-8*d,y-6);g.lineTo(x+6*d,y);g.lineTo(x-8*d,y+6);g.stroke()});blush(.7);mouth('open')}
+  else if(k==='wink'){oval(L);arc(R);blush(.5);mouth('cat');g.fillStyle='#ffd23a';g.font='bold 16px sans-serif';g.fillText('✦',104,24)}
+  else if(k==='shy'){arc(L,1,8);arc(R,1,8);blush(.9);g.strokeStyle='rgba(200,60,90,.7)';g.lineWidth=1.6;for(let i=0;i<3;i++)[[16,58],[100,58]].forEach(([x,y])=>{g.beginPath();g.moveTo(x+i*5,y);g.lineTo(x+i*5+3,y+6);g.stroke()});mouth('wavy')}
+  else if(k==='wow'){[L,R].forEach(([x,y])=>{g.fillStyle='#fff';g.beginPath();g.arc(x,y,11,0,7);g.fill();g.strokeStyle=ink;g.lineWidth=2.4;g.stroke();g.fillStyle=ink;g.beginPath();g.arc(x,y+1,4.6,0,7);g.fill()});blush(.35);mouth('o')}
+  else if(k==='angry'){oval(L,7.5,8.5);oval(R,7.5,8.5);g.strokeStyle=ink;g.lineWidth=3.6;g.beginPath();g.moveTo(30,30);g.lineTo(52,36);g.moveTo(98,30);g.lineTo(76,36);g.stroke();blush(.35);mouth('angry')}
+  else if(k==='cry'){[L,R].forEach(([x,y])=>{g.strokeStyle=ink;g.lineWidth=3.2;g.beginPath();g.moveTo(x-9,y+1);g.quadraticCurveTo(x,y-6,x+9,y+1);g.stroke();g.fillStyle='#7ac8ff';g.beginPath();g.moveTo(x-1,y+4);g.quadraticCurveTo(x-7,y+22,x-1,y+26);g.quadraticCurveTo(x+5,y+22,x-1,y+4);g.fill()});blush(.4);mouth('wavy')}
+  else if(k==='love'){heart(L,1.15);heart(R,1.15);blush(.65);mouth('open')}
+  else if(k==='sleep'){[L,R].forEach(([x,y])=>{g.strokeStyle=ink;g.lineWidth=2.8;g.beginPath();g.moveTo(x-8,y+2);g.quadraticCurveTo(x,y+6,x+8,y+2);g.stroke()});blush(.35);mouth('o')}
+  else if(k==='spicy'){arc(L,0,8);arc(R,0,8);g.fillStyle='rgba(255,50,50,.85)';[22,106].forEach(x=>{g.beginPath();g.ellipse(x,62,12,7,0,0,7);g.fill()});mouth('open');g.fillStyle='#7ac8ff';g.beginPath();g.moveTo(112,14);g.quadraticCurveTo(122,30,112,34);g.quadraticCurveTo(102,30,112,14);g.fill()}
+  else if(k==='yuck'){g.strokeStyle=ink;g.lineWidth=3.2;[[L,1],[R,-1]].forEach(([[x,y],d])=>{g.beginPath();g.moveTo(x-7,y-3);g.lineTo(x+7,y+3);g.stroke()});mouth('wavy')}
+  else{oval(L);oval(R);blush(.5);mouth('smile')}}
 const FACEM=(()=>{const[c,g]=canv(256,192);drawFace(g,'normal');return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,alphaTest:.1})})();
-const stdM=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+const stdM=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});
 function makeChar(L,faceM,parent){const g=new THREE.Group(),P={},q=new THREE.Group();g.add(q);
   const skinM=stdM(L.skin),hairM=stdM(L.hair),topM=stdM(L.topColor),pantM=stdM(L.pants);
   const add=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,M(m));o.position.set(x,y,z);o.castShadow=true;(p||q).add(o);return o};
@@ -783,7 +788,7 @@ function makeChar(L,faceM,parent){const g=new THREE.Group(),P={},q=new THREE.Gro
   P.legs=[-1,1].map(s=>{const l=grp(q);l.position.set(s*.13,.3,0);add(CG.leg,pantM,0,-.12,0,l);P.shoe.push(add(CG.shoe,shoeM,0,-.24,.05,l));add(CG.sole,soleM,0,-.3,.05,l).scale.set(1,1,1.3);P.boot.push(add(CG.bootG,shoeM,0,-.12,0,l));return l});
   {const o=new THREE.Mesh(CG.torso,OUTM);o.position.set(0,.6,0);o.scale.set(1.07,1.05,.95);q.add(o)}P.collar=add(CG.collar,0xfff6ea,0,.9,0);P.collar.rotation.x=PI/2;
   P.skirt=add(CG.skirt,topM,0,.33,0);P.ovr=grp(q);add(CG.bib,pantM,0,.56,.275,P.ovr);[-1,1].forEach(s=>{const st=add(CG.strap,pantM,s*.13,.8,.2,P.ovr);st.scale.set(.9,.34,1);st.rotation.x=-.55;const sb=add(CG.strap,pantM,s*.13,.8,-.2,P.ovr);sb.scale.set(.9,.34,1);sb.rotation.x=.55;add(CG.knot,0xffc94a,s*.13,.69,.3,P.ovr)});
-  const head=grp(q);head.position.y=1.32;head.scale.setScalar(1.12);add(CG.head,skinM,0,0,0,head);add(CG.face,faceM||FACEM,0,-.02,.39,head).castShadow=false;add(CG.cap,hairM,0,.04,-.02,head);add(CG.fringe,hairM,0,.03,.01,head);{const o=new THREE.Mesh(CG.head,OUTM);o.scale.setScalar(1.075);head.add(o)}[-1,1].forEach(s=>{add(CG.earS,skinM,s*.37,-.03,0,head).scale.set(.55,1,.8);const lk=add(CG.lock,hairM,s*.31,-.13,.16,head);lk.rotation.z=s*.15});
+  const head=grp(q);head.position.y=1.44;head.scale.setScalar(1.5);add(CG.head,skinM,0,0,0,head);add(CG.face,faceM||FACEM,0,-.02,.39,head).castShadow=false;add(CG.cap,hairM,0,.04,-.02,head);add(CG.fringe,hairM,0,.03,.01,head);{const o=new THREE.Mesh(CG.head,OUTM);o.scale.setScalar(1.075);head.add(o)}[-1,1].forEach(s=>{add(CG.earS,skinM,s*.37,-.03,0,head).scale.set(.55,1,.8);const lk=add(CG.lock,hairM,s*.31,-.13,.16,head);lk.rotation.z=s*.15});
   P.pony=grp(head);add(CG.pony,hairM,0,-.02,-.42,P.pony);add(CG.tail,hairM,0,-.34,-.46,P.pony);
   P.bun=add(CG.bun,hairM,0,.42,-.05,head);P.long=grp(head);add(CG.longB,hairM,0,.02,0,P.long);add(CG.long,hairM,0,-.36,-.2,P.long);
   P.h_cap=grp(head);add(CG.dome,0xe8452c,0,.06,0,P.h_cap);add(CG.brim,0xe8452c,0,.1,.36,P.h_cap);
@@ -1312,8 +1317,8 @@ let __tb0=0;const me=makeChar(look,new THREE.MeshBasicMaterial({map:ftex,transpa
 let curFace='normal';function setFace(k){curFace=k;drawFace(fg,k);ftex.needsUpdate=true}
 const nameTag=(()=>{const[c,g]=canv(128,64);g.fillStyle='#ffc94a';rr(g,14,6,100,44,20);g.fill();g.beginPath();g.moveTo(54,50);g.lineTo(64,62);g.lineTo(74,50);g.fill();
   g.fillStyle='#3a2a5c';g.font=`900 30px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText('你',64,29);
-  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(.9,.45,1);sp.position.y=2.35;me.add(sp);return sp})();
-const[bc,bgx]=canv(320,100);const btex=new THREE.CanvasTexture(bc);const bubble=new THREE.Sprite(new THREE.SpriteMaterial({map:btex,depthTest:false}));bubble.scale.set(2,.62,1);bubble.position.y=2.6;bubble.visible=false;me.add(bubble);me.userData.tag=nameTag;me.userData.bub=bubble;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(.9,.45,1);sp.position.y=2.7;me.add(sp);return sp})();
+const[bc,bgx]=canv(320,100);const btex=new THREE.CanvasTexture(bc);const bubble=new THREE.Sprite(new THREE.SpriteMaterial({map:btex,depthTest:false}));bubble.scale.set(2,.62,1);bubble.position.y=3;bubble.visible=false;me.add(bubble);me.userData.tag=nameTag;me.userData.bub=bubble;
 let sayT=null;
 function say(txt,ms){bgx.clearRect(0,0,320,100);bgx.fillStyle='#fff';rr(bgx,6,6,308,72,28);bgx.fill();bgx.beginPath();bgx.moveTo(148,76);bgx.lineTo(160,96);bgx.lineTo(172,76);bgx.fill();
   bgx.fillStyle='#3a2a5c';bgx.font=`900 36px ${FONT}`;bgx.textAlign='center';bgx.textBaseline='middle';bgx.fillText(txt,160,43,290);btex.needsUpdate=true;
@@ -1352,7 +1357,7 @@ function trashTick(dt){if(!trash)return;trashT+=dt;if(!smelly&&trashT>45){smelly
   if(smelly){stinkT-=dt;if(stinkT<=0){stinkT=.6;spawnFx('stink',2)}stamina=Math.max(0,stamina-dt*.3)}}
 /* ================= 路人 ================= */
 const AREAS={N:[-2.6,2.6,-46,-12],E:[12,40,-2.6,2.6],Wr:[-20.5,-12,-2.6,2.6],S:[-2.6,2.6,11,19]};
-const walkers=[];setTimeout(()=>{walkers.forEach(o=>{if(o.g.userData&&o.g.userData.qroot)applyBody(o.g,miniRand())});STALLS.forEach(d=>{if(d.vendor&&d.vendor.userData&&d.vendor.userData.qroot)applyBody(d.vendor,d.t==='food'&&Math.random()<.5?'m_worker':miniRand())})},300);
+const walkers=[];
 [['N',6],['E',4],['Wr',2],['S',1],['ring',4]].forEach(([a,n])=>{for(let i=0;i<n;i++){const w=makeChar(randLook());w.scale.setScalar(rnd(.82,1));const o={g:w,a,sp:rnd(1,1.6),tx:0,tz:0,ang:rnd(0,PI*2),dir:Math.random()<.5?1:-1};newT(o);w.position.set(o.tx,0,o.tz);newT(o);walkers.push(o)}});
 function newT(o){if(o.a==='ring')return;const A=AREAS[o.a];o.tx=rnd(A[0],A[1]);o.tz=rnd(A[2],A[3])}
 
@@ -1466,7 +1471,7 @@ function eatFromBag(id){if(!bag[id]||!(FOOD[id]||SNACK[id]))return;unmelt(id);ba
 /* 打工 */
 let work=null;
 const WC=[];
-function wcGet(){let c=WC.find(o=>!o.busy);if(!c){const g=makeChar(randLook());W.add(g);const bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false}));bub.scale.set(2.6,.8,1);bub.position.y=2.6;g.add(bub);c={g,bub};WC.push(c);if(typeof miniOn==='function'&&miniOn())applyBody(g,miniRand())}c.busy=true;c.g.visible=true;return c}
+function wcGet(){let c=WC.find(o=>!o.busy);if(!c){const g=makeChar(randLook());W.add(g);const bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false}));bub.scale.set(2.6,.8,1);bub.position.y=3;g.add(bub);c={g,bub};WC.push(c)}c.busy=true;c.g.visible=true;return c}
 function wSlot(w,i){return w.d.g.localToWorld(new THREE.Vector3(0,0,3.1+i*1.35))}
 const WICON={辣度:'🌶',醬料:'🥫',酸菜:'🥬',泡菜:'🥬',香菜:'🌿',胡椒粉:'🧂',切塊:'🔪',甜度:'🍬',冰塊:'🧊',加料:'➕',口味:'😋',蒜頭:'🧄',梅子粉:'🟣',冰淇淋:'🍦',飲品:'🧋'};
 function wOrderTxt(fd,o){return fd.o.map(([k])=>(WICON[k]||'')+o[k]).join(' ')}
@@ -1528,7 +1533,7 @@ function renderSheet(){const B=$('#sB');
      +(Object.keys(FURN_META).some(id=>freeOf(id)>0)?'':'<p class="empty">倉庫裡沒有家具了，可以到西邊的家具行買新的。</p>')
      +`<div class="og" style="margin-top:12px"><b>擴建房間（目前 ${HR} 間，最多 ${HRMAX} 間）</b>${HR<HRMAX?`<p class="note">每間要 100 金幣，加上 3 個遊戲攤位的小贈品（你有 ${prizeCount()} 個）。新房間會接在客廳右邊。</p><button class="act" data-room ${coins>=100&&prizeCount()>=3?'':'disabled'}>擴建一間房間</button>`:'<p class="note">房間已經全部蓋好了！</p>'}</div>`;return}
   setTimeout(()=>{const ke=document.getElementById('kerr');if(ke)ke.textContent=KAY.err?'（錯誤：'+KAY.err+'）':''},0);
-  B.innerHTML=(KAY.state==='loading'?'<div class="og"><b>角色外型</b><p class="note">騎士、法師等角色載入中，請稍等幾秒⋯</p></div>':KAY.state==='fail'?'<div class="og"><b>角色外型</b><p class="note">角色載入失敗，請重新整理再試一次。</p><p class="note" id="kerr"></p></div>':'')+`<div class="og"><b>精緻角色</b><div class="mgrid">${MININ.map((n,i)=>`<button class="mth ${look.body==='m_'+n?'sel':''}" data-k="body" data-v="m_${n}" style="background-position:${i/(MININ.length-1)*100}% 0" aria-label="${MINIL[i]}"><span>${MINIL[i]}</span></button>`).join('')}</div></div>`+chipRow('其他角色','body',[['q','Q版'],...(KAY.chars.length?KAY.names.map(n=>[n,KN[n]]):[])])+(isMiniB(look.body)?chipRow('精緻角色的衣服顏色','mtint',[['','角色原本的顏色'],['1','用下面選的顏色']])+'<p class="note">選「用下面選的顏色」後，下面的髮色、上衣顏色、褲子和鞋子都會套用到精緻角色；帽子、眼鏡和背包也能戴。</p>':KN[look.body]?'<p class="note">騎士、法師這些角色不能換配件，換回「Q版」就能繼續搭配。</p>':'')+chipRow('髮型','style',STYLES)+swRow('髮色','hair',HAIRC)+swRow('膚色','skin',SKINC)+chipRow('上衣','top',[['tee','T恤'],...ownedOf('top')])+swRow('上衣顏色（花襯衫除外）','topColor',TOPC)+swRow('褲子','pants',PANTC)
+  B.innerHTML=(KAY.state==='loading'?'<div class="og"><b>角色外型</b><p class="note">騎士、法師等角色載入中，請稍等幾秒⋯</p></div>':KAY.state==='fail'?'<div class="og"><b>角色外型</b><p class="note">角色載入失敗，請重新整理再試一次。</p><p class="note" id="kerr"></p></div>':'')+`<div class="og"><b>精緻角色</b><div class="mgrid">${MININ.map((n,i)=>`<button class="mth ${look.body==='m_'+n?'sel':''}" data-k="body" data-v="m_${n}" style="background-position:${i/(MININ.length-1)*100}% 0" aria-label="${MINIL[i]}"><span>${MINIL[i]}</span></button>`).join('')}</div></div>`+chipRow('其他角色','body',[['q','公仔風（可換裝）'],...(KAY.chars.length?KAY.names.map(n=>[n,KN[n]]):[])])+(isMiniB(look.body)?chipRow('精緻角色的衣服顏色','mtint',[['','角色原本的顏色'],['1','用下面選的顏色']])+'<p class="note">選「用下面選的顏色」後，下面的髮色、上衣顏色、褲子和鞋子都會套用到精緻角色；帽子、眼鏡和背包也能戴。</p>':KN[look.body]?'<p class="note">騎士、法師這些角色不能換配件，換回「Q版」就能繼續搭配。</p>':'')+chipRow('髮型','style',STYLES)+swRow('髮色','hair',HAIRC)+swRow('膚色','skin',SKINC)+chipRow('上衣','top',[['tee','T恤'],...ownedOf('top')])+swRow('上衣顏色（花襯衫除外）','topColor',TOPC)+swRow('褲子','pants',PANTC)
    +chipRow('帽子・髮飾','hat',[['','不戴'],...ownedOf('hat')])+chipRow('眼鏡','glasses',[['','不戴'],...ownedOf('glasses')])+chipRow('包包','bag',[['','不背'],...ownedOf('bag')])+chipRow('鞋子','shoes',[['','原本的鞋'],...ownedOf('shoes')])
    +'<p class="note">想要更多帽子、衣服和包包？到東邊遊樂區的服飾攤逛逛；鞋子在南邊的鞋子專賣。</p>'}
 $('#sB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1688,7 +1693,7 @@ let gCur=null,gRun=0,gTm=[];const gB=$('#gB'),gM=$('#gM'),gS=$('#gS');
 
 const BFR=[{n:'粉紅愛心',bg:['#ffb8d8','#ff7ab0'],ink:'#c8326b',st:'heart'},{n:'聖誕快樂',bg:['#2f8a58','#c81e3a'],ink:'#fff6ea',st:'star'},{n:'星空夜市',bg:['#3a2a7a','#1a1040'],ink:'#ffd23a',st:'spark'}];
 const BOOTH={st:null,inv:null,join:null};let bCam=null,bInvite=null;const bSeen=new Set();
-const BFACE=[['happy','😊','開心'],['love','😍','愛心眼'],['wow','😮','驚訝'],['normal','🙂','大眼睛'],['sleep','😌','閉眼'],['spicy','😆','瞇眼'],['yuck','😖','鬼臉']];
+const BFACE=[['happy','😊','開心'],['laugh','😆','大笑'],['wink','😉','眨眼'],['love','😍','愛心眼'],['shy','☺️','害羞'],['wow','😮','驚訝'],['normal','🙂','大眼睛'],['angry','😠','生氣'],['cry','😢','哭哭'],['sleep','😌','想睡'],['spicy','🥵','辣到'],['yuck','😖','鬼臉']];
 function bfRow(){const st=BOOTH.st;return '<div class="og" style="margin:6px 0 0"><b>每張的表情（點一下換）</b><div class="ktv-row" id="bfc">'+st.faces.map((f,i)=>{const F=BFACE.find(x=>x[0]===f)||BFACE[0];return `<button class="act alt" data-bfi="${i}" style="flex:1;margin:0 3px;min-height:44px;font-size:13px;padding:2px">${i+1}<br>${F[1]} ${F[2]}</button>`}).join('')+'</div></div>'}
 function boothNear(){const P=me.position;return [...remotes.values()].filter(r=>!r.h&&r.g.visible&&Math.hypot(r.g.position.x-P.x,r.g.position.z-P.z)<3)}
 function boothFace(){const P=me.position;let d=null,bd=1e9;STALLS.forEach(x=>{if(x.game!=='booth')return;const k=Math.hypot(P.x-x.x,P.z-x.z);if(k<bd){bd=k;d=x}});if(d&&bd<8)me.rotation.y=Math.atan2(P.x-d.x,P.z-d.z)}
@@ -1761,7 +1766,7 @@ function drTick(dt){const P=me.position;if(!DR.on){if(Date.now()>DR.next&&mode==
   if(DR.chase){const c=DR.chase,cg=c.g;c.t-=dt;const dx=P.x-cg.position.x,dz=P.z-cg.position.z,d=Math.hypot(dx,dz);
     if(inHome||c.t<=0){drChaseEnd(true);return}if(d<1.1){drChaseEnd(false);return}cg.position.x+=dx/d*7.3*dt;cg.position.z+=dz/d*7.3*dt;cg.rotation.y=Math.atan2(dx,dz);swing(cg,.8,DR.ph*14);
     $('#rL')&&0;DR.lights&&DR.lights.forEach((l,i)=>l.visible=Math.floor(DR.ph*6+i)%2===0);if(Math.floor(c.t)!==c.last){c.last=Math.floor(c.t);toast(`🚨 警察在追你！再撐 ${Math.ceil(c.t)} 秒`)}}}
-function drOpen(){sfx('ding');say('嗝⋯小姐～借我 30 塊買酒啦～',2400);$('#drH').textContent='🍺 醉漢擋路';
+function drOpen(){sfx('ding');setFace('angry');say('嗝⋯小姐～借我 30 塊買酒啦～',2400);$('#drH').textContent='🍺 醉漢擋路';
   $('#drB').innerHTML=`<p class="note" style="font-size:15px">KTV 門口的醉漢搖搖晃晃擋住你：「嗝⋯借我 30 塊啦～不給就不讓你走！」</p>
    <button class="act" id="drPay">給他 30 金幣打發走</button><button class="act" id="drFight" style="background:linear-gradient(#ff6a5a,#d63a2a);box-shadow:0 4px 0 #8a1f14">打回去！（挑戰）</button><button class="ghost" id="drRun">轉身跑走</button>
    <p class="note">打贏了警察會來，要躲開；打輸了可能要住院付醫藥費喔。下次遠遠看到，也可以先去派出所報警。</p>`;$('#drk').classList.add('on');
@@ -1785,7 +1790,7 @@ function drWin(){$('#drk').classList.remove('on');const g=DR.g;if(g){g.rotation.
     toast('🚨 有人打架！警察來了⋯快跑開躲避 18 秒（或跑回家）！');say('糟糕，警察來了！快跑！',2200)},1400)}
 function drChaseEnd(ok){const c=DR.chase;if(c&&c.g)W.remove(c.g);DR.chase=null;DR.down=0;DR.lights&&DR.lights.forEach(l=>l.visible=true);
   if(ok){coins+=30;renderQ();sfx('fanfare');toast('躲過警察了！醉漢倒在地上時掉了 30 金幣，你撿走了😎')}else{const f=Math.min(coins,50);coins-=f;renderQ();sfx('buzz');toast(`被警察抓到了⋯做完筆錄，罰款 ${f} 金幣`)}drGone()}
-function drLose(){$('#drk').classList.remove('on');const fee=Math.min(coins,60);coins-=fee;renderQ();drGone();sfx('buzz');const H=$('#hosp');$('#hospT').innerHTML=`🚑<br>被醉漢打傷，送醫院了⋯<br><span style="font-size:16px">醫藥費 ${fee} 金幣</span>`;H.style.display='grid';H.style.background='#fff';
+function drLose(){$('#drk').classList.remove('on');setFace('cry');const fee=Math.min(coins,60);coins-=fee;renderQ();drGone();sfx('buzz');const H=$('#hosp');$('#hospT').innerHTML=`🚑<br>被醉漢打傷，送醫院了⋯<br><span style="font-size:16px">醫藥費 ${fee} 金幣</span>`;H.style.display='grid';H.style.background='#fff';
   setTimeout(()=>{me.position.set(PSX+3,0,PSZ+5);me.rotation.y=0;stamina=Math.max(stamina,60);renderQ();$('#hospT').innerHTML='🏥<br>出院了！<br><span style="font-size:16px">下次遠遠看到醉漢，記得先去派出所報警</span>'},2200);setTimeout(()=>{H.style.display='none'},4400)}
 function policeAct(){if(DR.on&&!DR.met&&!DR.chase&&!DR.down){coins+=25;renderQ();sfx('fanfare');spawnFx('heart',6);drGone('警察出動把醉漢帶走了！謝謝你報案，獎勵 +25 金幣');qev('report')}
   else{sfx('ding');say('警察先生好！',1500);toast('警察：最近夜市很平安，有狀況隨時來報案喔！')}}
@@ -1818,6 +1823,13 @@ function lblTick(){const P=me.position,show=mode==='walk'||mode==='drive';LBLS.f
     g.globalAlpha=1;g.fillStyle='#fff';g.beginPath();g.roundRect(8,240,240,130,30);g.fill();g.fillStyle=col;g.font=`900 ${t.length>3?46:62}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,306);
     const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,2.85),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.rotation.x=-PI/2;m.rotation.z=ry===0?0:ry===PI?PI:ry;
     const g2=new THREE.Group();g2.position.set(x,.05,z);g2.rotation.y=ry;m.rotation.set(-PI/2,0,0);g2.add(m);W.add(g2)})}
+
+/* ===== 隨時換表情 ===== */
+let emoT=0,emoTm=null;
+$('#emoL').innerHTML=BFACE.map(([k,e,n])=>`<button class="chip" data-emo="${k}" style="display:grid;place-items:center;min-height:52px;padding:2px 0;font-size:11px;line-height:1.15"><span style="font-size:24px">${e}</span>${n}</button>`).join('');
+$('#emoB').addEventListener('click',()=>{const p=$('#emoP');p.style.display=p.style.display==='none'?'block':'none'});
+$('#emoL').addEventListener('click',e=>{const b=e.target.closest('[data-emo]');if(!b)return;const k=b.dataset.emo,F=BFACE.find(x=>x[0]===k);setFace(k);say(F[1]+' '+F[2],1500);emoT=Date.now()+6000;clearTimeout(emoTm);emoTm=setTimeout(()=>{if(Date.now()>=emoT-50)setFace('normal')},6000);$('#emoP').style.display='none';sfx('pop')});
+document.addEventListener('pointerdown',e=>{const p=$('#emoP');if(p.style.display!=='none'&&!e.target.closest('#emoP,#emoB'))p.style.display='none'},true);
 
 /* ===== 大頭貼：邀朋友＋表情同步 ===== */
 function remoteFace(r,k){if(!r.fcv){let fm=null;r.g.traverse(o=>{if(o.isMesh&&o.geometry===CG.face)fm=o});if(!fm)return;const [c,g]=canv(256,192);r.fcv={c,g,t:new THREE.CanvasTexture(c),m:fm,old:fm.material};fm.material=new THREE.MeshBasicMaterial({map:r.fcv.t,transparent:true,alphaTest:.1})}
@@ -1973,7 +1985,7 @@ $('#carB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(d.cn!=null){if(d.cn&&!CAR.mods.has('neon')){if(!pay(100))return;CAR.mods.add('neon')}CAR.n=d.cn||null;applyCar();sfx('click')}
   else return;renderCars()});
 function stopGame(){gRun++;gTm.forEach(clearInterval);gTm=[];if(mode==='booth'){mode='walk';setFace('normal');const A=me.userData.P.arms;A.forEach(a=>{a.rotation.x=0;a.rotation.z=0})}}
-function finishGame(c,msg){if(MT&&!MT.done&&gCur===MT.g&&Date.now()<MT.until){MT.done=true;MT.sc=c;room&&room.presence({ms:{id:MT.id,sc:c}}).catch(()=>{});setTimeout(renderMatch,50)}coins+=c;if(c>0)sfx('coin');renderQ();played.add(gCur);qev('game',gCur);gM.textContent=msg+(c?`，獲得 ${c} 金幣`:'');gS.textContent=gFree?'再玩一次':'再玩一次・5 金幣';gS.style.display=''}
+function finishGame(c,msg){if(MT&&!MT.done&&gCur===MT.g&&Date.now()<MT.until){MT.done=true;MT.sc=c;room&&room.presence({ms:{id:MT.id,sc:c}}).catch(()=>{});setTimeout(renderMatch,50)}coins+=c;if(c>0){sfx('coin');setFace(c>=10?'laugh':'happy');setTimeout(()=>setFace('normal'),2500)}renderQ();played.add(gCur);qev('game',gCur);gM.textContent=msg+(c?`，獲得 ${c} 金幣`:'');gS.textContent=gFree?'再玩一次':'再玩一次・5 金幣';gS.style.display=''}
 const FISH={fish:[]};const newFish=g=>({x:rnd(40,260),y:rnd(40,260),vx:rnd(-30,30),vy:rnd(-30,30),gold:!!g,caught:false,t:rnd(0,6)});
 function drawFish(tap){const c=$('#fc');if(!c)return;const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#2a1f4a';g.fillRect(0,0,300,300);
   const gr=g.createRadialGradient(150,140,20,150,150,150);gr.addColorStop(0,'#6ac8ff');gr.addColorStop(1,'#1e5fa8');g.fillStyle=gr;g.beginPath();g.arc(150,150,145,0,7);g.fill();g.lineWidth=8;g.strokeStyle='#4a8ef0';g.stroke();
@@ -2244,7 +2256,7 @@ gS.addEventListener('click',()=>{{const rb=$('#pzRe');if(rb)rb.style.display='no
 /* ================= 存檔 ================= */
 const SKEY='nightmarket-save-v1';let lastLocal='',lastDb='',dbDoc=null,dbReady=false,dbBusy=false,resetting=false,saved=null;
 const HEX=/^#[0-9a-fA-F]{6}$/;
-function snap(){return{v:1,mv:1,books:[...booksOwned],pz:puzzleLv,claims:[...claims],coins,stamina,bag:{...bag},eaten:[...eaten],played:[...played],rides:[...rides],owned:[...owned],look:{...look},q:QR,furnOwned:{...furnOwned},fridge:{...FRIDGE},sec:{...SECRET},trash,trashT:Math.round(trashT),badges:[...badges],tickets:myTickets.slice(-60),lt:LT,stk:STK,lt2:L2.slice(-40),car:{...CAR,own:[...CAR.own],mods:[...CAR.mods],cust:CUST},moto:{own:[...MOTO.own],a:MOTO.a,b:MOTO.b},
+function snap(){return{v:1,mv:1,pv:1,books:[...booksOwned],pz:puzzleLv,claims:[...claims],coins,stamina,bag:{...bag},eaten:[...eaten],played:[...played],rides:[...rides],owned:[...owned],look:{...look},q:QR,furnOwned:{...furnOwned},fridge:{...FRIDGE},sec:{...SECRET},trash,trashT:Math.round(trashT),badges:[...badges],tickets:myTickets.slice(-60),lt:LT,stk:STK,lt2:L2.slice(-40),car:{...CAR,own:[...CAR.own],mods:[...CAR.mods],cust:CUST},moto:{own:[...MOTO.own],a:MOTO.a,b:MOTO.b},
   hr:HR,hv:2,placed:placed.map(p=>({id:p.id,x:p.x,z:p.z,rot:p.rot})),pos:inHome?null:[+me.position.x.toFixed(1),+me.position.z.toFixed(1)],t:Date.now()}}
 function applySave(s){try{if(!s||s.v!==1)return false;
   if(s.fridge&&typeof s.fridge==='object'){FRIDGE={};Object.entries(s.fridge).forEach(([k,v])=>{if(COLD.has(k)&&Number.isFinite(v)&&v>0)FRIDGE[k]=Math.min(99,Math.floor(v))})}
@@ -2260,7 +2272,7 @@ function applySave(s){try{if(!s||s.v!==1)return false;
   setFrom(eaten,s.eaten,x=>!!FOOD[x]);setFrom(played,s.played,x=>!!GAMES[x]);setFrom(rides,s.rides,x=>['carousel','kiddie','kart','cups','wheel','ship'].includes(x));setFrom(owned,s.owned,x=>!!ITEMS[x]);setFrom(claims,s.claims,x=>x==='s4'||x==='s8');setFrom(booksOwned,s.books,x=>!!BOOKS[x]&&!BOOKS[x].soon);if(Number.isFinite(s.pz))puzzleLv=clamp(Math.floor(s.pz),0,99);
   if(s.q&&Array.isArray(s.q.ids)&&s.q.ids.every(id=>QPM[id])&&s.q.day===todayS()){const q=s.q;QR={day:q.day,n:+q.n||1,ids:q.ids.slice(0,12),prog:{},keys:{},done:(Array.isArray(q.done)?q.done:[]).filter(id=>q.ids.includes(id)),bonus:!!q.bonus};q.ids.forEach(id=>{if(Number.isFinite(q.prog&&q.prog[id]))QR.prog[id]=q.prog[id];if(q.keys&&Array.isArray(q.keys[id]))QR.keys[id]=q.keys[id].filter(k=>typeof k==='string').slice(0,20)})}else newRound();
   const L=s.look||{};if(STYLES.some(([k])=>k===L.style))look.style=L.style;['skin','hair','topColor','pants'].forEach(k=>{if(HEX.test(L[k]||''))look[k]=L[k]});
-  if(L.body==='q'||KN[L.body]||isMiniB(L.body))look.body=L.body;if(!s.mv&&look.body==='q'){look.body='m_female-b';setTimeout(()=>toast('人物換成新的精緻角色了！打開衣櫃可以挑 20 種角色'),2500)}const own=(id,c)=>id&&ITEMS[id]&&ITEMS[id].c===c&&owned.has(id);look.top=own(L.top,'top')?L.top:'tee';['hat','glasses','bag','shoes'].forEach(c=>look[c]=own(L[c],c)?L[c]:null);applyLook(me,look);
+  if(L.body==='q'||KN[L.body]||isMiniB(L.body))look.body=L.body;if(!s.pv&&isMiniB(look.body)){look.body='q';setTimeout(()=>toast('人物換成新的公仔風造型了！想換回精緻角色，打開衣櫃選「其他角色」就可以'),2500)}const own=(id,c)=>id&&ITEMS[id]&&ITEMS[id].c===c&&owned.has(id);look.top=own(L.top,'top')?L.top:'tee';['hat','glasses','bag','shoes'].forEach(c=>look[c]=own(L[c],c)?L[c]:null);applyLook(me,look);
   if(s.furnOwned){Object.keys(furnOwned).forEach(k=>delete furnOwned[k]);Object.entries(s.furnOwned).forEach(([k,v])=>{if(FURN[k]&&Number.isFinite(v)&&v>0)furnOwned[k]=Math.round(v)})}
   if(s.car&&typeof s.car==='object'){const c=s.car;if(CARM[c.m])CAR.m=c.m;if(/^#[0-9a-f]{6}$/i.test(c.c||''))CAR.c=c.c;if(['basic','sport','gold'].includes(c.w))CAR.w=c.w;CAR.s=!!c.s;CAR.n=/^#[0-9a-f]{6}$/i.test(c.n||'')?c.n:null;if(typeof c.p==='string')CAR.p=c.p.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8)||CAR.p;if(Array.isArray(c.own))CAR.own=new Set(c.own.filter(k=>CARM[k]).concat('conv'));if(Array.isArray(c.mods))CAR.mods=new Set(c.mods);CAR.m2=CARM[c.m2]&&CAR.own.has(c.m2)?c.m2:null;if(/^#[0-9a-f]{6}$/i.test(c.c2||''))CAR.c2=c.c2;
     const okC=v=>v&&typeof v==='object'?{c:/^#[0-9a-f]{6}$/i.test(v.c||'')?v.c:'#e8452c',w:['basic','sport','gold'].includes(v.w)?v.w:'basic',s:!!v.s,n:/^#[0-9a-f]{6}$/i.test(v.n||'')?v.n:null,p:typeof v.p==='string'&&v.p?v.p.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8):'NM-0001'}:null;
@@ -2304,8 +2316,8 @@ function textSprite(txt,bg,fg,w=256,h=64,fs=30){const[c,g]=canv(w,h);g.fillStyle
   g.fillStyle=fg;g.font=`900 ${fs}px ${FONT}`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,(h-10)/2+1,w-24);const t=new THREE.CanvasTexture(c);return t}
 function setSprite(sp,txt,bg,fg,w,h,fs){if(sp.material.map)sp.material.map.dispose();sp.material.map=textSprite(txt,bg,fg,w,h,fs);sp.material.needsUpdate=true}
 function addRemote(p){const pr=p.presence||{};const g=makeChar(lookUnpack(pr.lk),null,scene);g.rotation.order='YXZ';
-  const tag=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false}));tag.scale.set(1.9,.48,1);tag.position.y=2.4;g.add(tag);setSprite(tag,'訪客','#e8e0ff','#3a2a5c');
-  const bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false}));bub.scale.set(2,.62,1);bub.position.y=2.8;bub.visible=false;g.add(bub);g.userData.tag=tag;g.userData.bub=bub;
+  const tag=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false}));tag.scale.set(1.9,.48,1);tag.position.y=2.7;g.add(tag);setSprite(tag,'訪客','#e8e0ff','#3a2a5c');
+  const bub=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false}));bub.scale.set(2,.62,1);bub.position.y=3;bub.visible=false;g.add(bub);g.userData.tag=tag;g.userData.bub=bub;
   const r={g,tag,bub,by:p.by,name:'',lk:'',tx:0,ty:0,tz:0,tr:0,m:0,h:0,s:0,st:0,bubT:0,ph:0,first:true};remotes.set(p.peer,r);return r}
 function remoteSay(r,txt){setSprite(r.bub,txt,'#ffffff','#3a2a5c',320,100,36);r.bub.visible=true;r.tag.visible=false;r.bubT=4}
 function updRemote(p){const pr=p.presence||{};if(!Number.isFinite(pr.x)||!Number.isFinite(pr.z))return;let r=remotes.get(p.peer)||addRemote(p);r.by=p.by||r.by;
@@ -2319,7 +2331,7 @@ async function resolveNames(){if(!usr)return;const ids=[...new Set([...remotes.v
   let ps={};try{ps=await usr.profiles(ids)||{}}catch(_){}remotes.forEach(r=>{const n=clean((r.by&&ps[r.by]&&ps[r.by].name)||'',12)||'訪客';if(n!==r.name){r.name=n;setSprite(r.tag,n,'#e8e0ff','#3a2a5c')}});NAMEC.ps=ps;renderChat()}
 const NAMEC={ps:{}};let chatDirty=false;setInterval(()=>{if(chatDirty){chatDirty=false;if($('#chat').classList.contains('on'))renderChat();resolveNames()}},800);
 function pushPresence(){if(!room)return;const P=me.position,now=performance.now();if(now-lastPresT<110)return;
-  const pr={x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+me.rotation.y.toFixed(2),m:myMoving?1:0,h:inHome?1:0,s:['carousel','kiddie','kart','rideX','sitf'].includes(mode)?1:0,k:mode==='kart'?KARTS.indexOf(KART)+1:0,wk:mode==='work'&&work?STALLS.indexOf(work.d):-1,fc:mode==='booth'||(gCur==='booth'&&$('#game').classList.contains('on'))?curFace:'',lk:lookPack()};
+  const pr={x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+me.rotation.y.toFixed(2),m:myMoving?1:0,h:inHome?1:0,s:['carousel','kiddie','kart','rideX','sitf'].includes(mode)?1:0,k:mode==='kart'?KARTS.indexOf(KART)+1:0,wk:mode==='work'&&work?STALLS.indexOf(work.d):-1,fc:mode==='booth'||(gCur==='booth'&&$('#game').classList.contains('on'))||Date.now()<emoT?curFace:'',lk:lookPack()};
   const j=JSON.stringify(pr);if(j===lastPres)return;lastPres=j;lastPresT=now;room.presence(pr).catch(()=>{})}
 function shout(t){t=clean(t,40);if(!t)return;saidHi=true;$('#chatB').classList.remove('invite');say(t,3500);if(room)room.presence({say:t,st:Date.now()}).catch(()=>{})}
 function updOnline(){if(!room)return;const n=room.peers().filter(p=>p.kind==='viewer'&&!(p.isMe&&!p.sameTab)).length;$('#onN').textContent=Math.max(1,n);$('#onl').style.display='';$('#onl').classList.toggle('live',remotes.size>0);$('#chatB').classList.toggle('invite',remotes.size>0&&!saidHi);if($('#who').classList.contains('on')&&performance.now()-whoT>2500)renderWho()}
@@ -2364,7 +2376,7 @@ function tickRemotes(dt){remotes.forEach(r=>{const vis=!inHome&&r.h===0;r.g.visi
 function applyBody(g,b){const u=g.userData;if(!u.qroot)return;const isM=isMiniB(b);
   if(isM&&!MINI.src[b.slice(2)]){u.bodyWant=b;miniLoad(b.slice(2)).then(sc=>{if(sc&&u.bodyWant===b)applyBody(g,b)});return}u.bodyWant=null;
   if(!isM&&(!KAY.chars.length||!KAY.names.includes(b)))b='q';if(u.bodyNow===b)return;u.bodyNow=b;const hi=b!=='q'&&!isM;if(u.tag)u.tag.position.y=hi?2.85:2.35;if(u.bub)u.bub.position.y=hi?3.15:2.6;
-  if(u.kay){g.remove(u.kay);u.kay=null}if(u.mini)miniDetach(g);u.qroot.visible=b==='q';if(b==='q')return;if(isM){miniAttach(g,b.slice(2));return}
+  if(u.kay){g.remove(u.kay);u.kay=null}if(u.mini)miniDetach(g);u.qroot.visible=b==='q';if(b==='q'){if(u.tag)u.tag.position.y=2.7;if(u.bub)u.bub.position.y=3;return}if(isM){miniAttach(g,b.slice(2));return}
   const src=KAY.chars[KAY.names.indexOf(b)],o=SkeletonUtils.clone(src),bx=new THREE.Box3().setFromObject(src);o.scale.setScalar(1.9/Math.max(.1,bx.max.y-bx.min.y));
   const k=new THREE.Group();k.add(o);const mx=new THREE.AnimationMixer(o),idle=mx.clipAction(KAY.clips.Idle_A),walk=mx.clipAction(KAY.clips.Walking_A);idle.play();walk.play();walk.setEffectiveWeight(0);
   k.userData={mixer:mx,idle,walk,w:0};g.add(k);u.kay=k}
@@ -2509,8 +2521,9 @@ function drawTV(now){if(!tvOn())return;const c=$('#tvC'),g=c.getContext('2d'),t=
 
 /* ================= 遊戲說明 ================= */
 const GUIDE_INIT=1;
-const NEWSV2='2026-12-17b';
-const UPD=[['12/17 第 2 批修正',['📝 今日任務：同一天內容固定，每個任務下面寫怎麼完成，點「帶我去」會出現黃色箭頭和光柱帶路；任務有進度時會跳提示。','🍳 點餐前看得到「體力 +10」，體力已滿會提醒你先外帶；打工按鈕會寫「體力 -25・約賺 35～60」。','🧑‍🍳 打工：一開班就有客人，訂單改成圖示、泡泡變小並顯示耐心條，出餐後泡泡馬上消失；同一種點單不會一直重複，連續做對有連擊獎勵。','🐟 撈金魚：魚游慢一點、比較好點中，點空只會讓紙網濕一點點，有紙網耐久條。','🧩 拼圖：拼完後分成「下一關」和「重玩這一關」兩個按鈕。','🚗 搖搖車：喇叭亮起的時間變長，亮起時按鈕會發光、手機會震動，結束時告訴你成績和獎勵條件。','📷 屋頂、遮雨棚、招牌擋到角色時會自動變半透明；吃東西時鏡頭不會貼太近。','🌷 卡丁車賽道中間變成小公園：花圃、長椅、行人穿越道出口；招財貓變大看得到了。']],
+const NEWSV2='2026-12-17c';
+const UPD=[['12/17 第 3 批：公仔風角色',['🧸 所有人物換成「公仔風」：大頭、圓臉、有亮光的大眼睛和腮紅，看起來更可愛；衣服、髮型、帽子、眼鏡、背包都能照常搭配。','😆 表情變豐富了：開心、大笑、眨眼、愛心眼、害羞、驚訝、生氣、哭哭、想睡、辣到、鬼臉。選單裡新增「表情」按鈕，隨時可以換，線上朋友也看得到。','📸 拍大頭貼也能選這 12 種表情。','🎭 吃到辣的、玩遊戲贏了、遇到醉漢、被送醫院時，臉會自動換表情。','👗 想換回原本的精緻角色，打開衣櫃選「其他角色」就可以。']],
+ ['12/17 第 2 批修正',['📝 今日任務：同一天內容固定，每個任務下面寫怎麼完成，點「帶我去」會出現黃色箭頭和光柱帶路；任務有進度時會跳提示。','🍳 點餐前看得到「體力 +10」，體力已滿會提醒你先外帶；打工按鈕會寫「體力 -25・約賺 35～60」。','🧑‍🍳 打工：一開班就有客人，訂單改成圖示、泡泡變小並顯示耐心條，出餐後泡泡馬上消失；同一種點單不會一直重複，連續做對有連擊獎勵。','🐟 撈金魚：魚游慢一點、比較好點中，點空只會讓紙網濕一點點，有紙網耐久條。','🧩 拼圖：拼完後分成「下一關」和「重玩這一關」兩個按鈕。','🚗 搖搖車：喇叭亮起的時間變長，亮起時按鈕會發光、手機會震動，結束時告訴你成績和獎勵條件。','📷 屋頂、遮雨棚、招牌擋到角色時會自動變半透明；吃東西時鏡頭不會貼太近。','🌷 卡丁車賽道中間變成小公園：花圃、長椅、行人穿越道出口；招財貓變大看得到了。']],
  ['12/17 介面改版',['☰ 畫面變清爽了：上方只留金幣和體力，其他功能（傳送、任務、衣櫃、背包、拍照、留言、公告、說明）都收進右上角「選單」，有新訊息時選單會亮紅點。','🏮 每個攤位和設施上方都有圖示＋名稱，遠遠就看得到賣什麼；站在攤位旁邊一圈都能互動。','👆 直接點攤位或地面，角色會自己走過去。','🗑️ 攤位旁邊有垃圾桶時，卡片會多一個「順便丟垃圾」按鈕，不會再擋住攤位。','⬆ 聖誕樹廣場地上有往四個區域的大箭頭；東邊入口統一叫「遊戲區」。','🎄 進遊戲只會跳一張歡迎卡，第一次玩會先教 3 個基本操作；公告改成選單紅點，想看再點。','👮 派出所的警察換上警察制服和警帽。']],
  ['12/16 更新',['🍺 突發狀況：KTV 門口偶爾會出現醉漢來要錢！可以給錢、打回去（挑戰），或遠遠看到就去美食區西北邊的「夜市派出所」報警拿獎勵。打贏後警察會來，要躲 18 秒；打輸會被送醫院付醫藥費。','🎠 玩遊樂設施（旋轉木馬、咖啡杯、摩天輪、海盜船、卡丁車）時，可以拖曳畫面轉視角，雙指或右邊 ＋／－ 放大縮小。','🚗 每台車的烤漆、輪框、尾翼、霓虹燈和車牌都分開了。改裝和車牌會先選你買的那台車；原本的小敞篷維持標配。','🧩 修正拼圖：冰淇淋等關卡有好幾塊長得一模一樣，放對位置卻不算完成，現在一樣的塊互換也算拼好。']],
  ['12/14 大更新',['🏎️ 卡丁車賽道變長了！可以按「邀朋友一起比賽」，線上朋友一起倒數開跑，最快跑完 3 圈的人贏 30 金幣。','🧑‍🍳 朋友在小吃攤打工時，走過去點餐就能跟朋友點，朋友做好會直接送到你手上；打工的人做對還有 8 金幣小費。','📸 拍大頭貼可以邀請線上朋友一起入鏡，4 張的表情都可以自己選。','📚 書店新增繪本《路克和心裡的情緒雲》，有配音可以聽。','🚗 汽車展示中心搬到郊外兜風路線北邊，家旁邊改成「我的車庫」：可以停 2 台汽車、2 台機車，展示中心新增「機車」可以買。','🎰 樂透改成開 4 個號碼，大約每 3 張就有 1 張中獎；刮刮樂新增「安慰獎 50」，超過一半的機會會中獎。','⚖️ 卡丁車獎金調整：改成跑完 3 圈依總時間給獎金，不再每圈發錢。']],
