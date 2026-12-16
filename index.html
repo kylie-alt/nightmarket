@@ -1923,10 +1923,13 @@ function pzImage(k){if(PZI[k])return PZI[k];const[c,g]=canv(300,300);const circ=
     g.strokeStyle='#f0c040';g.lineWidth=6;g.beginPath();g.moveTo(40,130);g.quadraticCurveTo(20,110,30,100);g.moveTo(260,130);g.quadraticCurveTo(280,110,270,100);g.stroke();g.fillStyle='#4a1a1a';g.fillRect(125,180,50,70);g.fillStyle='#f0c040';g.fillRect(110,150,80,22);g.fillStyle='#c8322a';g.font=`900 16px ${FONT}`;g.textAlign='center';g.fillText('福德宮',150,167);
     [[50,170],[250,170]].forEach(([x,y])=>{g.fillStyle='#e8452c';g.beginPath();g.ellipse(x,y,18,24,0,0,7);g.fill();g.fillStyle='#f0c040';g.fillRect(x-10,y-26,20,5);g.fillRect(x-10,y+22,20,5)});g.fillStyle='#6a5a7a';g.fillRect(0,250,300,50)}
   else{const gr=g.createLinearGradient(0,0,0,300);gr.addColorStop(0,'#3a2a6a');gr.addColorStop(1,'#ff9a7a');g.fillStyle=gr;g.fillRect(0,0,300,300);g.strokeStyle='#fff6ea';g.lineWidth=6;g.beginPath();g.arc(150,140,100,0,7);g.stroke();for(let i=0;i<8;i++){const a=i*PI/4;g.lineWidth=3;g.beginPath();g.moveTo(150,140);g.lineTo(150+Math.cos(a)*100,140+Math.sin(a)*100);g.stroke();g.fillStyle=['#e8452c','#ffc94a','#4ab0d8','#e877d8'][i%4];g.fillRect(150+Math.cos(a)*100-14,140+Math.sin(a)*100,28,24)}g.fillStyle='#4a3a68';g.fillRect(0,270,300,30)}
-  return PZI[k]=c.toDataURL('image/png')}
+  PZC[k]=c;return PZI[k]=c.toDataURL('image/png')}
+const PZC={},PZS={};function pzSig(k,gn){const key=k+gn;if(PZS[key])return PZS[key];const c=PZC[k];if(!c)return null;const g=c.getContext('2d'),tw=Math.floor(c.width/gn),out=[];
+  for(let t=0;t<gn*gn;t++){const d=g.getImageData((t%gn)*tw,Math.floor(t/gn)*tw,tw,tw).data;let h='';for(let y=2;y<tw;y+=5)for(let x=2;x<tw;x+=5){const o=(y*tw+x)*4;h+=(d[o]>>4).toString(16)+(d[o+1]>>4).toString(16)+(d[o+2]>>4).toString(16)}out.push(h)}return PZS[key]=out}
+function pzSame(k,gn,v,i){if(v===i)return true;const S=pzSig(k,gn);return !!S&&S[v]===S[i]}
 function pzRender(gn,url,order,active,sel,onTap){const box2=$('#pz');if(!box2)return;
   if(box2.children.length!==order.length||box2._u!==url){box2._u=url;box2.innerHTML=order.map((_,i)=>`<button class="pzt" data-i="${i}" aria-label="拼圖第 ${i+1} 格" style="aspect-ratio:1;border-radius:6px;touch-action:manipulation;background-size:${gn*100}% ${gn*100}%;transition:transform .12s"></button>`).join('');[...box2.children].forEach(b=>b.style.backgroundImage=`url(${url})`)}
-  order.forEach((v,i)=>{const b=box2.children[i];b.style.backgroundPosition=`${(v%gn)/(gn-1)*100}% ${Math.floor(v/gn)/(gn-1)*100}%`;b.style.outline=i===sel?'4px solid #ffc94a':'none';b.style.outlineOffset='-4px';b.style.transform=i===sel?'scale(.9)':'none';b.style.boxShadow=active&&v===i?'inset 0 0 0 2px rgba(98,200,148,.95)':'none';b.disabled=!active});
+  order.forEach((v,i)=>{const b=box2.children[i];b.style.backgroundPosition=`${(v%gn)/(gn-1)*100}% ${Math.floor(v/gn)/(gn-1)*100}%`;b.style.outline=i===sel?'4px solid #ffc94a':'none';b.style.outlineOffset='-4px';b.style.transform=i===sel?'scale(.9)':'none';b.style.boxShadow=active&&(v===i||(box2._k&&pzSame(box2._k,gn,v,i)))?'inset 0 0 0 2px rgba(98,200,148,.95)':'none';b.disabled=!active});
   box2.onpointerup=null;box2.onclick=active?e=>{const b=e.target.closest('.pzt');if(b&&box2.contains(b))onTap(+b.dataset.i)}:null}
 const BT={st:null},HOOP={st:null},CLAW={st:null},GACHA={st:null};
 const GAMES={
@@ -2002,11 +2005,11 @@ const GAMES={
      const dx=f.x-150,dy=f.y-150,d=Math.hypot(dx,dy);if(d>118){f.vx=-dx/d*40;f.vy=-dy/d*40}});if(tap)tap.t-=dt;drawFish(tap&&tap.t>0?tap:null);requestAnimationFrame(step)};requestAnimationFrame(step)}},
  puzzle:{t:'拼圖樂園',d:'點兩塊拼圖就會交換位置，把圖案拼回右下角的樣子！',
   build(){const L=pzL(),url=pzImage(L.k);gB.innerHTML=`<div class="gbar"><span>第 <b>${puzzleLv+1}</b>${puzzleLv<PZ.length?' / '+PZ.length:''} 關：${L.h?'<span style="color:#d8b0ff">'+L.n+'</span>':L.n}</span><span>${L.g}×${L.g} 塊</span></div><div id="pz" style="display:grid;grid-template-columns:repeat(${L.g},1fr);gap:3px;padding:6px;background:#2a1f4a;border-radius:14px;max-width:320px;margin:0 auto"></div><div class="gbar" style="align-items:center"><img id="pzPrev" alt="完成圖" style="width:84px;border-radius:8px;margin-top:8px"><button class="act" id="pzH" disabled>提示一塊</button></div><p class="note" style="margin:4px 0 0">綠框代表那一塊已經放對了</p>`;$('#pzPrev').src=url;pzRender(L.g,url,[...Array(L.g*L.g).keys()],false)},
-  start(){const run=gRun,L=pzL(),n=L.g*L.g,url=pzImage(L.k);const order=[...Array(n).keys()];do{order.sort(()=>Math.random()-.5)}while(order.every((v,i)=>v===i));let sel=-1,moves=0;
+  start(){const run=gRun,L=pzL(),n=L.g*L.g,url=pzImage(L.k);{const bx=$('#pz');if(bx)bx._k=L.k}const order=[...Array(n).keys()];do{order.sort(()=>Math.random()-.5)}while(order.every((v,i)=>pzSame(L.k,L.g,v,i)));let sel=-1,moves=0;
    const draw=()=>pzRender(L.g,url,order,true,sel,i=>{if(run!==gRun)return;if(sel<0){sel=i;sfx('click')}else{if(i!==sel){const tmp2=order[i];order[i]=order[sel];order[sel]=tmp2;moves++;sfx('click')}sel=-1;
-     if(order.every((v,k)=>v===k)){done2();return}}draw()});
+     if(order.every((v,k)=>pzSame(L.k,L.g,v,k))){done2();return}}draw()});
    const done2=()=>{const c=5+Math.min(puzzleLv,8)*3+(L.h?15:0),last=puzzleLv===PZ.length-1;if(L.h){SECRET.pzh=Math.min(3,SECRET.pzh+1);if(SECRET.pzh>=3)setTimeout(()=>secretDone('pzh3'),1500)}puzzleLv++;setProg('puzzle',1);pzRender(L.g,url,order,false);const h=$('#pzH');if(h)h.disabled=true;finishGame(c,last?`12 關全部破關！用了 ${moves} 步。隱藏關卡出現了，下次來挑戰！`:`拼好了！用了 ${moves} 步，下一關會更難`)};
-   const hb=$('#pzH');if(hb){hb.disabled=false;hb.onclick=()=>{if(run!==gRun)return;const i=order.findIndex((v,k)=>v!==k);if(i<0)return;const j=order.indexOf(i);order[j]=order[i];order[i]=i;moves++;sel=-1;sfx('ding');if(order.every((v,k)=>v===k)){done2();return}draw()}}
+   const hb=$('#pzH');if(hb){hb.disabled=false;hb.onclick=()=>{if(run!==gRun)return;const i=order.findIndex((v,k)=>!pzSame(L.k,L.g,v,k));if(i<0)return;const j=order.indexOf(i);order[j]=order[i];order[i]=i;moves++;sel=-1;sfx('ding');if(order.every((v,k)=>pzSame(L.k,L.g,v,k))){done2();return}draw()}}
    draw()}},
  balloon:{t:'射氣球',d:'15 秒內點越多顆氣球越好，打中一顆送 1 金幣；打中 12 顆以上可以選大熊娃娃或金幣',
   build(){gB.innerHTML='<div class="gbar"><span>剩下 <b id="bt">15</b> 秒</span><span>打中 <b id="bs">0</b> 顆</span></div><div id="bgrid">'+Array.from({length:12},()=>'<div class="cell"><div class="bal"></div></div>').join('')+'</div>'},
@@ -2419,8 +2422,8 @@ function drawTV(now){if(!tvOn())return;const c=$('#tvC'),g=c.getContext('2d'),t=
 
 /* ================= 遊戲說明 ================= */
 const GUIDE_INIT=1;
-const NEWSV2='2026-12-16a';
-const UPD=[['12/16 更新',['🍺 突發狀況：KTV 門口偶爾會出現醉漢來要錢！可以給錢、打回去（挑戰），或遠遠看到就去美食區西北邊的「夜市派出所」報警拿獎勵。打贏後警察會來，要躲 18 秒；打輸會被送醫院付醫藥費。','🎠 玩遊樂設施（旋轉木馬、咖啡杯、摩天輪、海盜船、卡丁車）時，可以拖曳畫面轉視角，雙指或右邊 ＋／－ 放大縮小。','🚗 每台車的烤漆、輪框、尾翼、霓虹燈和車牌都分開了。改裝和車牌會先選你買的那台車；原本的小敞篷維持標配。']],
+const NEWSV2='2026-12-16b';
+const UPD=[['12/16 更新',['🍺 突發狀況：KTV 門口偶爾會出現醉漢來要錢！可以給錢、打回去（挑戰），或遠遠看到就去美食區西北邊的「夜市派出所」報警拿獎勵。打贏後警察會來，要躲 18 秒；打輸會被送醫院付醫藥費。','🎠 玩遊樂設施（旋轉木馬、咖啡杯、摩天輪、海盜船、卡丁車）時，可以拖曳畫面轉視角，雙指或右邊 ＋／－ 放大縮小。','🚗 每台車的烤漆、輪框、尾翼、霓虹燈和車牌都分開了。改裝和車牌會先選你買的那台車；原本的小敞篷維持標配。','🧩 修正拼圖：冰淇淋等關卡有好幾塊長得一模一樣，放對位置卻不算完成，現在一樣的塊互換也算拼好。']],
  ['12/14 大更新',['🏎️ 卡丁車賽道變長了！可以按「邀朋友一起比賽」，線上朋友一起倒數開跑，最快跑完 3 圈的人贏 30 金幣。','🧑‍🍳 朋友在小吃攤打工時，走過去點餐就能跟朋友點，朋友做好會直接送到你手上；打工的人做對還有 8 金幣小費。','📸 拍大頭貼可以邀請線上朋友一起入鏡，4 張的表情都可以自己選。','📚 書店新增繪本《路克和心裡的情緒雲》，有配音可以聽。','🚗 汽車展示中心搬到郊外兜風路線北邊，家旁邊改成「我的車庫」：可以停 2 台汽車、2 台機車，展示中心新增「機車」可以買。','🎰 樂透改成開 4 個號碼，大約每 3 張就有 1 張中獎；刮刮樂新增「安慰獎 50」，超過一半的機會會中獎。','⚖️ 卡丁車獎金調整：改成跑完 3 圈依總時間給獎金，不再每圈發錢。']],
  ['12/14 修正',['房間之間的門口可以直接走過去了。','手機比較不容易因為記憶體不足而白屏。']]];
 function openNews(){$('#nwB').innerHTML=UPD.map(([h,ps],i)=>`<details${i?'':' open'}><summary>${h}</summary><ul>${ps.map(p=>`<li>${p}</li>`).join('')}</ul></details>`).join('');$('#news').classList.add('on');try{localStorage.setItem('nm-news',NEWSV2)}catch(_){}$('#newsB').classList.remove('unread')}
