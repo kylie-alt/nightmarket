@@ -2422,7 +2422,7 @@ function drawTV(now){if(!tvOn())return;const c=$('#tvC'),g=c.getContext('2d'),t=
 
 /* ================= 遊戲說明 ================= */
 const GUIDE_INIT=1;
-const NEWSV2='2026-12-16b';
+const NEWSV2='2026-12-16c';
 const UPD=[['12/16 更新',['🍺 突發狀況：KTV 門口偶爾會出現醉漢來要錢！可以給錢、打回去（挑戰），或遠遠看到就去美食區西北邊的「夜市派出所」報警拿獎勵。打贏後警察會來，要躲 18 秒；打輸會被送醫院付醫藥費。','🎠 玩遊樂設施（旋轉木馬、咖啡杯、摩天輪、海盜船、卡丁車）時，可以拖曳畫面轉視角，雙指或右邊 ＋／－ 放大縮小。','🚗 每台車的烤漆、輪框、尾翼、霓虹燈和車牌都分開了。改裝和車牌會先選你買的那台車；原本的小敞篷維持標配。','🧩 修正拼圖：冰淇淋等關卡有好幾塊長得一模一樣，放對位置卻不算完成，現在一樣的塊互換也算拼好。']],
  ['12/14 大更新',['🏎️ 卡丁車賽道變長了！可以按「邀朋友一起比賽」，線上朋友一起倒數開跑，最快跑完 3 圈的人贏 30 金幣。','🧑‍🍳 朋友在小吃攤打工時，走過去點餐就能跟朋友點，朋友做好會直接送到你手上；打工的人做對還有 8 金幣小費。','📸 拍大頭貼可以邀請線上朋友一起入鏡，4 張的表情都可以自己選。','📚 書店新增繪本《路克和心裡的情緒雲》，有配音可以聽。','🚗 汽車展示中心搬到郊外兜風路線北邊，家旁邊改成「我的車庫」：可以停 2 台汽車、2 台機車，展示中心新增「機車」可以買。','🎰 樂透改成開 4 個號碼，大約每 3 張就有 1 張中獎；刮刮樂新增「安慰獎 50」，超過一半的機會會中獎。','⚖️ 卡丁車獎金調整：改成跑完 3 圈依總時間給獎金，不再每圈發錢。']],
  ['12/14 修正',['房間之間的門口可以直接走過去了。','手機比較不容易因為記憶體不足而白屏。']]];
@@ -2464,7 +2464,8 @@ function openEvent(){const d=todayS();if(LT.day!==d){LT.day=d;LT.got=[]}const n=
    <div class="es"><h3>聖誕抽獎・12/25 抽出 3 位幸運兒</h3><p>${when}。</p><p>每天完成下面 3 件事，各送一張抽獎券（一天最多 3 張）：</p><div>${tks}</div>
    <p style="margin-top:8px">今天已經拿到 <b>${LT.got.length}/3</b> 張，手上還有 <b>${LT.bank}</b> 張沒投。</p><p>拿到後到大聖誕樹前的投遞桶留名字投進去。投越多張，中獎機會越高！</p></div>`;
   $('#evGo').textContent=LT.bank?`去大聖誕樹投 ${LT.bank} 張抽獎券`:'去看看大聖誕樹';STK.justGot=false;$('#evt').classList.add('on')}
-document.querySelectorAll('#evt [data-close],#evt .xclose').forEach(b=>b.addEventListener('click',()=>{if(!newsSeen())setTimeout(openNews,350)}));
+{let evWas=false;new MutationObserver(()=>{const on=$('#evt').classList.contains('on');if(evWas&&!on&&!newsSeen())setTimeout(()=>{if(!document.querySelector('.modal.on'))openNews()},400);evWas=on}).observe($('#evt'),{attributes:true,attributeFilter:['class']});
+ $('#go').addEventListener('click',()=>setTimeout(()=>{if(!newsSeen()&&!$('#evt').classList.contains('on')&&!document.querySelector('.modal.on'))openNews()},4000))}
 $('#newsB').addEventListener('click',openNews);if(!newsSeen())$('#newsB').classList.add('unread');
 $('#evGo').addEventListener('click',()=>{$('#evt').classList.remove('on');const b=document.querySelector('[data-z="6"]');if(b)b.click()});
 let started=false;$('#go').addEventListener('click',()=>{started=true;setTimeout(()=>{checkStreak();openEvent();setTimeout(settleLotto,1500);setTimeout(adminGift,2500)},600)});
