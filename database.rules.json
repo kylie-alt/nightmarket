@@ -1,0 +1,89 @@
+{
+  "rules": {
+    "admins": {
+      ".read": "auth != null"
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "names": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.isString() && newData.val().length <= 12"
+      }
+    },
+    "board": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('by').val() === auth.uid || root.child('admins').child(auth.uid).exists())))",
+        ".validate": "!newData.exists() || (newData.child('text').isString() && newData.child('text').val().length <= 80)"
+      }
+    },
+    "data": {
+      "users": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    },
+    "lottery": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && (!data.exists() || root.child('admins').child(auth.uid).exists())",
+        ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('c').isNumber() && newData.child('c').val() >= 1 && newData.child('c').val() <= 3)"
+      }
+    },
+    "lottery_result": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$f": {
+          ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 12)"
+        }
+      }
+    },
+    "homes": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('hr').isNumber())"
+      }
+    },
+    "guestbook": {
+      "$host": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "t"
+        ],
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('by').val() === auth.uid || $host === auth.uid)))",
+          ".validate": "!newData.exists() || (newData.child('text').isString() && newData.child('text').val().length <= 60 && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('t').isNumber())"
+        }
+      }
+    },
+    "ktvrank": {
+      "$day": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "s"
+        ],
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 120 && newData.child('n').isString() && newData.child('n').val().length <= 12"
+        }
+      }
+    }
+  }
+}
