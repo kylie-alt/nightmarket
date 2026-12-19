@@ -84,6 +84,16 @@
           ".validate": "newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 120 && newData.child('n').isString() && newData.child('n').val().length <= 12"
         }
       }
+    },
+    "market": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "t"
+      ],
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('by').val() === auth.uid && !newData.child('buyer').exists()) || (data.exists() && !newData.exists() && data.child('by').val() === auth.uid) || (data.exists() && newData.exists() && !data.child('buyer').exists() && newData.child('buyer').val() === auth.uid && newData.child('by').val() === data.child('by').val() && newData.child('item').val() === data.child('item').val() && newData.child('p').val() === data.child('p').val()))",
+        ".validate": "!newData.exists() || (newData.child('item').isString() && newData.child('item').val().length <= 16 && newData.child('k').isString() && newData.child('p').isNumber() && newData.child('p').val() >= 1 && newData.child('p').val() <= 1000 && newData.child('n').isString() && newData.child('n').val().length <= 12)"
+      }
     }
   }
 }
