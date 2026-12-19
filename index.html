@@ -143,6 +143,7 @@ body.deco .sheet{max-height:36vh}body.deco .sheet.mini{max-height:none}body.deco
     <button class="tb card" id="sndB" aria-label="切換聲音"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6ea" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#ffc94a"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span id="sndL" style="font-size:11px">聲音開</span></button>
     <button class="tb card" id="newsB" aria-label="最新公告"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6ea" stroke-width="2" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6l-7 4z" fill="#ff8a3d"/><path d="M17 9.5a3.5 3.5 0 0 1 0 5"/></svg>公告<i class="dot"></i></button>
     <button class="tb card" id="friB" aria-label="好友"><span style="font-size:22px;line-height:1">👫</span>好友<i class="dot"></i></button>
+    <button class="tb card" id="syMB" aria-label="小鎮委託"><span style="font-size:22px;line-height:1">📜</span>委託<i class="dot"></i></button>
     <button class="tb card" id="collB" aria-label="收集冊"><span style="font-size:22px;line-height:1">📒</span>收集冊</button>
     <button class="tb card" id="emoB" aria-label="表情"><span style="font-size:22px;line-height:1">😊</span>表情</button>
     <button class="tb card" id="helpB" aria-label="遊戲說明"><svg viewBox="0 0 24 24" fill="none" stroke="#fff6ea" stroke-width="2"><circle cx="12" cy="12" r="9" fill="#2f9a5a"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6" fill="#fff6ea"/></svg><span>說明</span></button>
@@ -186,7 +187,7 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
 </style>
 <div id="joy" class="hud"><div id="knob"></div></div>
 <div id="zoom" class="hud"><button class="card" id="zin" aria-label="放大">+</button><button class="card" id="zout" aria-label="縮小">−</button></div>
-<div id="near" class="hud card"><div class="who"></div><div class="line"></div><button class="act" id="act"></button><button class="act alt" id="act2" style="display:none"></button><button class="act alt" id="act3" style="display:none;background:linear-gradient(#7ac89a,#4a9a6a);box-shadow:0 4px 0 #2a6a44"></button></div>
+<div id="near" class="hud card"><div class="who"></div><div class="line"></div><button class="act" id="act"></button><button class="act alt" id="act2" style="display:none"></button><button class="act alt" id="actS" style="display:none;background:linear-gradient(#ffd86a,#f0a830);color:#5a3a00;box-shadow:0 4px 0 #b07a10"></button><button class="act alt" id="act3" style="display:none;background:linear-gradient(#7ac89a,#4a9a6a);box-shadow:0 4px 0 #2a6a44"></button></div>
 <div id="ride" class="hud card"><div class="who" id="rW"></div><div class="line" id="rL"></div><div id="rPat"><i id="rPatI"></i></div><div id="rO"></div><button class="act" id="rB">下來</button><button class="act alt" id="rB2" style="display:none"></button><button class="act alt" id="kBack" style="display:none">↩ 回到賽道</button><button id="rC"></button></div>
 <div id="hint" class="hud">左下搖桿走路・單指拖曳畫面轉視角・雙指縮放</div>
 <div id="toast" class="hud"></div>
@@ -311,6 +312,8 @@ body.imm.joyon #ride{width:min(250px,calc(100vw - 172px))}
 <div id="fri" class="modal"><div class="box" style="text-align:left"><h2 style="text-align:center">👫 好友</h2><div class="opt" id="frTab" style="justify-content:center;margin:4px 0 8px"><button class="chip sel" data-ft="0">好友名單</button><button class="chip" data-ft="1">我家的留言本</button></div><div id="frB"></div><button class="ghost" data-close style="display:block;margin:10px auto 0">關閉</button></div></div>
 <div id="gbk" class="modal" style="z-index:30"><div class="box" style="text-align:left"><h2 id="gbT" style="text-align:center">留言本</h2><div id="gbL" style="max-height:46vh;overflow:auto"></div><form id="gbF" style="display:flex;gap:6px;margin-top:8px"><input id="gbI" maxlength="60" placeholder="留一句話給屋主（最多 60 字）" aria-label="留言" style="flex:1;min-height:44px;border-radius:12px;border:0;padding:0 10px;font:inherit;background:rgba(255,255,255,.12);color:#fff"><button class="act" style="width:auto;padding:0 14px">留言</button></form><button class="ghost" data-close style="display:block;margin:10px auto 0">關閉</button></div></div>
 <div id="visitBar" class="hud"><b id="vbT"></b><button class="act alt" id="vbG">📖 留言本</button><button class="act" id="vbX">離開</button></div>
+<div id="syD" class="modal" style="z-index:32"><div class="box"><div style="font-size:46px;line-height:1" id="syE">📜</div><h2 id="syN"></h2><p id="syT" style="font-size:16px;line-height:1.6;text-align:left"></p><button class="act" id="syOK">好！</button></div></div>
+<div id="syL" class="modal"><div class="box" style="text-align:left"><h2 style="text-align:center">📜 小鎮委託</h2><p class="note" style="text-align:center">攤主們遇到小麻煩，幫幫他們吧！完成會拿到限定家具。</p><div id="syB"></div><button class="ghost" data-close style="display:block;margin:10px auto 0">關閉</button></div></div>
 <div id="kidTop" class="hud"><div class="kst card">⭐ <b id="kidS">0</b> 張貼紙</div><div class="ktm card">⏰ <b id="kidT">15:00</b></div><button id="kidLock" class="card" aria-label="家長設定（長按）">🔒</button></div>
 <div id="kidBar" class="hud"></div>
 <div id="kidPar" class="modal"><div class="box"><h2>👨‍👩‍👧 家長設定</h2><p class="note">這裡只有大人能進來（剛剛是長按 2 秒）。</p><button class="act" id="kidMore">再玩 15 分鐘</button><button class="act alt" id="kidOff">回到一般模式</button><button class="ghost" data-close>關閉</button></div></div>
@@ -429,7 +432,7 @@ function newRound(day){day=day||todayS();const n=(QR.day===day?QR.n||0:0)+1,R=sr
 newRound();
 var LT={day:'',got:[],bank:0},STK={last:'',n:0,got:false};
 function earnTicket(cat){const d=todayS();if(LT.day!==d){LT.day=d;LT.got=[]}if(LT.got.length>=3||LT.got.includes(cat))return;LT.got.push(cat);LT.bank++;const NM={eat:'吃一次美食',game:'玩一次夜市遊戲',quest:'完成一個任務'},miss=Object.keys(NM).filter(k=>!LT.got.includes(k)).map(k=>NM[k]);setTimeout(()=>{toast(`🎟 已得抽獎券 1 張（今天 ${LT.got.length}/3）。`+(miss.length?`今天還可以再拿 ${miss.length} 張：${miss.join('、')}`:'今天的 3 張都拿到了！')+`　手上共 ${LT.bank} 張，到大聖誕樹投遞`);sfx('ding')},700)}
-let qTold=0;function qev(ev,key,amt=1){let ch=false;if(ev==='eat')earnTicket('eat');else if(ev==='game')earnTicket('game');QR.ids.forEach(id=>{const q=QPM[id];if(!q||q.ev!==ev||QR.done.includes(id))return;if(q.key&&q.key!==key)return;
+let qTold=0;function qev(ev,key,amt=1){try{storyEv(ev,key)}catch(_){}let ch=false;if(ev==='eat')earnTicket('eat');else if(ev==='game')earnTicket('game');QR.ids.forEach(id=>{const q=QPM[id];if(!q||q.ev!==ev||QR.done.includes(id))return;if(q.key&&q.key!==key)return;
    if(q.uniq){const ks=QR.keys[id]||(QR.keys[id]=[]);if(ks.includes(key))return;ks.push(key)}
    QR.prog[id]=(QR.prog[id]||0)+(q.uniq?1:amt);ch=true;
    if(QR.prog[id]>=q.goal){QR.done.push(id);coins+=q.r;earnTicket('quest');toast(`✅ 任務完成：${q.t}！+${q.r} 金幣`);sfx('fanfare');if(typeof GD!=='undefined'&&GD&&GD.q===id)guideOff()}else if(!qTold){qTold=1;toast(`📝 任務進度：${q.t} ${QR.prog[id]}/${q.goal}`)}});qTold=0;
@@ -574,7 +577,8 @@ const iconOf=id=>ICO[id]||(ITEMS[id]?CLOTH[ITEMS[id].c](ITEMS[id].col):ICO.photo
 
 const FURN_META={bed:['小床',30],sofa:['軟沙發',25],table:['小圓桌',15],lamp:['落地燈',15],plant:['大盆栽',10],rug:['圓地毯',20],shelf:['書櫃',25],tv:['電視',35],desk:['書桌椅',30],fridge:['冰箱',30],lounge:['躺椅',20],bear:['泰迪熊',15],beanbag:['懶骨頭',18],kitty:['小貓咪',40],lantern:['燈籠立架',12],
  bath:['浴缸',45],dbed:['雙人床',50],bunk:['雙層床',45],stove:['瓦斯爐',35],coffee:['咖啡機',25],washer:['洗衣機',30],radio:['收音機',18],speaker:['音響',30],pc:['電腦桌',40],splant:['小盆栽',8],rug2:['長地毯',15],dsofa:['設計沙發',35],rchair:['圓圓椅',15],coat:['衣帽架',20],toilet:['馬桶',20],bigshelf:['大書櫃',35],
- xtree:['聖誕樹',40],snowman:['雪人',25],gifts:['禮物堆',20],reindeer:['小麋鹿',35],santa_d:['聖誕老公公',45],fireplace:['聖誕壁爐',50],  ttrain:['小火車',35],robot:['機器人',30],rhorse:['搖搖木馬',40],blocks:['積木城堡',25],dollh:['娃娃屋',45]};
+ xtree:['聖誕樹',40],snowman:['雪人',25],gifts:['禮物堆',20],reindeer:['小麋鹿',35],santa_d:['聖誕老公公',45],fireplace:['聖誕壁爐',50],  ttrain:['小火車',35],robot:['機器人',30],rhorse:['搖搖木馬',40],blocks:['積木城堡',25],dollh:['娃娃屋',45],st_sign:['金色雞排招牌',0],st_puzzle:['拼圖掛畫',0],st_stage:['迷你舞台',0],st_musicbox:['木馬音樂盒',0]};
+const STORYF=new Set(['st_sign','st_puzzle','st_stage','st_musicbox']);
 Object.entries(FURN_META).forEach(([k,v])=>NAMES[k]=v[0]);
 const furnOwned={bed:1,rug:1,plant:1};
 
@@ -1251,6 +1255,10 @@ const WALL=(()=>{const[c,g]=canv(128,128);g.fillStyle='#f0c4d4';g.fillRect(0,0,1
  rb(1.6,.06,1,.03,0x8a6ad8,HX+3.6,.03,4.2,H);sign('出門','#7a5bd6',1,.4,HX+3.6,.08,4.2,0,H).rotation.x=-PI/2;
  const L=new THREE.PointLight(0xffd0a0,.8,18,2);L.position.set(HX,3.6,0);H.add(L);}
 const FURN={
+ st_sign:(g)=>{cyl(.06,.06,1.1,0x8a5a2b,-.55,.55,0,g,8);cyl(.06,.06,1.1,0x8a5a2b,.55,.55,0,g,8);const[cv,cx]=canv(256,128);cx.fillStyle='#ffc94a';cx.fillRect(0,0,256,128);cx.strokeStyle='#b07a10';cx.lineWidth=10;cx.strokeRect(5,5,246,118);cx.fillStyle='#8a2a10';cx.font=`900 64px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('祕方雞排',128,68);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,.7,.08),[0,0,0,0,1,1].map(i=>i?new THREE.MeshStandardMaterial({map:t,metalness:.3,roughness:.4}):new THREE.MeshStandardMaterial({color:0xd8a030,metalness:.5,roughness:.4})));m.position.y=1.25;g.add(m);sph(.1,0xffe080,0,1.68,0,g)},
+ st_puzzle:(g)=>{rb(.08,1.3,.08,.02,0x8a5a2b,-.35,.65,-.2,g);rb(.08,1.3,.08,.02,0x8a5a2b,.35,.65,-.2,g);rb(1.2,.95,.08,.03,0xa0642a,0,1.05,0,g);[[0xff6a8a,-.27,1.27],[0x4ab8ff,.27,1.27],[0xffd23a,-.27,.83],[0x6ad08a,.27,.83]].forEach(([c,x,y])=>rb(.5,.4,.04,.04,c,x,y,.05,g));sph(.09,0xffffff,.27,.83,.08,g)},
+ st_stage:(g)=>{cyl(1.1,1.15,.3,0x8a3ad0,0,.15,0,g,24);cyl(1.12,1.12,.04,0xffd23a,0,.31,0,g,24);cyl(.03,.03,1.2,0x333333,0,.9,0,g,8);sph(.09,0x222222,0,1.55,0,g);[-1,1].forEach(sd=>{cyl(.03,.03,1.6,0x444444,sd*.95,1.1,-.6,g,6);sph(.14,0xfff1a0,sd*.95,1.9,-.6,g)})},
+ st_musicbox:(g)=>{rb(.8,.35,.8,.06,0xc8874a,0,.18,0,g);cyl(.42,.42,.06,0xfff6ea,0,.38,0,g,20);cyl(.03,.03,.5,0xffd23a,0,.65,0,g,8);cyl(0,.5,.28,0xe8452c,0,1.0,0,g,16);[0,1,2,3].forEach(i=>{const a=i*PI/2;rb(.12,.1,.2,.03,[0xffffff,0xffb8d8,0xb8e0ff,0xffe08a][i],Math.sin(a)*.3,.55,Math.cos(a)*.3,g)})},
  bed:(g)=>{if(add3(g,'u_bedSingle',1.7))return;rb(1.6,.35,2.2,.08,0xc8874a,0,.18,0,g);rb(1.48,.24,2.05,.1,0xfff6ea,0,.45,0,g);rb(1.52,.14,1.25,.06,0xffa8c8,0,.58,.38,g);rb(.9,.18,.42,.08,0xffffff,0,.62,-.72,g);rb(1.7,.95,.16,.07,0xa0642a,0,.5,-1.1,g)},
  sofa:(g)=>{if(add3(g,'u_loungeSofa',2))return;rb(2,.42,.9,.14,0x5cc2b0,0,.3,0,g);rb(2,.62,.32,.14,0x4aa898,0,.62,-.32,g);[-1,1].forEach(s=>rb(.3,.55,.9,.12,0x4aa898,s*.9,.42,0,g));rb(.5,.4,.14,.08,0xffc94a,-.4,.66,-.1,g)},
  table:(g)=>{if(add3(g,'u_tableRound',1.3))return;cyl(.6,.6,.08,0xe8b07a,0,.7,0,g,28);cyl(.06,.06,.66,0xa0642a,0,.35,0,g,8);cyl(.3,.32,.05,0xa0642a,0,.03,0,g,18);cyl(.1,.08,.16,0xffffff,.2,.82,.1,g,12)},
@@ -1296,7 +1304,7 @@ const FURN={
  blocks:(g)=>{const C=[0xe8452c,0xffd23a,0x4a8ef0,0x2f9a5a,0xff8ad8];let k=0;for(let y=0;y<3;y++)for(let x=-1;x<=1;x++){if(y===2&&x!==0)continue;rb(.36,.36,.36,.04,C[k++%5],x*.38,.18+y*.37,0,g)}[-1,1].forEach(s=>{mesh(new THREE.ConeGeometry(.2,.34,4),C[(s+5)%5],s*.38,.92,0,g)});mesh(new THREE.ConeGeometry(.22,.4,4),0x7a5bd6,0,1.29,0,g)},
  dollh:(g)=>{rb(1.2,.9,.7,.04,0xfff0f4,0,.45,0,g);const rf=mesh(new THREE.ConeGeometry(.92,.6,4),0xff6f9a,0,1.2,0,g);rf.rotation.y=PI/4;rf.scale.z=.65;rb(.24,.4,.02,.02,0xa0642a,0,.2,.36,g);[-1,1].forEach(s=>{box(.22,.22,.02,glow(0xffe8a0),s*.36,.6,.36,g)});rb(1.24,.08,.74,.02,0xff9ab8,0,.9,0,g)}};
 function add3(g,k,sz,by){const m=inst(k,sz,by);if(!m)return false;g.add(m);return true}
-const FR={bear:.35,desk:.9,fridge:.55,lounge:.7,bed:1.4,sofa:1,table:.65,lamp:.35,plant:.4,rug:0,shelf:.8,tv:.85,beanbag:.6,kitty:.4,lantern:.3,bath:.9,dbed:1.4,bunk:1.15,stove:.55,coffee:.45,washer:.5,radio:.4,speaker:.35,pc:.75,splant:.25,rug2:0,dsofa:.9,rchair:.45,coat:.3,toilet:.4,bigshelf:.8,xtree:.6,snowman:.45,gifts:.5,reindeer:.5,santa_d:.45,fireplace:.6,ttrain:.7,robot:.4,rhorse:.6,blocks:.6,dollh:.7};const BEDS=new Set(['bed','dbed','bunk']);
+const FR={st_sign:.45,st_puzzle:.45,st_stage:1.1,st_musicbox:.45,bear:.35,desk:.9,fridge:.55,lounge:.7,bed:1.4,sofa:1,table:.65,lamp:.35,plant:.4,rug:0,shelf:.8,tv:.85,beanbag:.6,kitty:.4,lantern:.3,bath:.9,dbed:1.4,bunk:1.15,stove:.55,coffee:.45,washer:.5,radio:.4,speaker:.35,pc:.75,splant:.25,rug2:0,dsofa:.9,rchair:.45,coat:.3,toilet:.4,bigshelf:.8,xtree:.6,snowman:.45,gifts:.5,reindeer:.5,santa_d:.45,fireplace:.6,ttrain:.7,robot:.4,rhorse:.6,blocks:.6,dollh:.7};const BEDS=new Set(['bed','dbed','bunk']);
 const placed=[];
 function placeFurn(id,x,z,rot){const g=new THREE.Group();g.position.set(HX+x,0,z);g.rotation.y=rot;H.add(g);FURN[id](g);if(BEDS.has(id))g.scale.setScalar(1.3);g.traverse(o=>{if(o.isMesh&&!o.material.isMeshBasicMaterial){o.castShadow=true;o.receiveShadow=true}o.userData.furn=g});
   const p={id,x,z,rot,g};g.userData.item=p;placed.push(p);rebuildHome();return p}
@@ -1447,7 +1455,8 @@ const anyModal=()=>!!document.querySelector('.modal.on');
 /* ================= 互動 ================= */
 let mode='walk',target=null,rideT=0,rideCar=null,inHome=false;
 const near=$('#near');
-let trashNear=null,trashShown=null;function showNear(t){target=t;trashShown=trashNear;{const b3=$('#act3');if(b3){b3.style.display=t&&trashNear?'':'none';b3.textContent=`🗑️ 順便丟垃圾（+${trash} 金幣）`}}if(!t){near.classList.remove('on');return}near.classList.add('on');
+let trashNear=null,trashShown=null;function showNear(t){showNear0(t);try{storyNear(t)}catch(_){}}
+function showNear0(t){target=t;trashShown=trashNear;{const b3=$('#act3');if(b3){b3.style.display=t&&trashNear?'':'none';b3.textContent=`🗑️ 順便丟垃圾（+${trash} 金幣）`}}if(!t){near.classList.remove('on');return}near.classList.add('on');
   const Wd=near.querySelector('.who'),L=near.querySelector('.line'),A=$('#act'),B=$('#act2');B.style.display='none';
   if(t.kind==='stall'){const d=t.d,al=affLv(d.n);Wd.textContent=d.n+' 老闆'+HEARTS(d.n);L.textContent=smelly&&d.t==='food'?'（捏鼻子）什麼味道好臭⋯先去把垃圾丟掉啦！':(al&&!KID?AFFL[al]:d.line);
     if(d.t==='food'){A.textContent=KID?'🍽 點一份（免費）':`${foodSp(d.k)?'⭐ 限定半價・':''}點一份・${foodPrice(d.k)} 金幣${stamina>=99.5?'（體力已滿）':'・體力 +10'}`;B.style.display=KID?'none':'';B.textContent=stamina<25?'太累了不能打工（要 25 體力）':'幫忙打工・體力 -25・約賺 35～60'}
@@ -1574,11 +1583,11 @@ function renderSheet(){const B=$('#sB');
   if(sheetKind==='fridge'){const fin=Object.keys(FRIDGE).filter(k=>FRIDGE[k]>0),bin=Object.keys(bag).filter(k=>COLD.has(k)&&bag[k]>0);const nm=k=>NAMES[k]||k;
     B.innerHTML='<div class="og"><b>冰箱裡</b></div>'+(fin.length?'<div class="items">'+fin.map(k=>`<div class="it">${ICO[k]||''}<b>${nm(k)}</b><small>冰了 ${FRIDGE[k]} 個</small><button class="act" data-fout="${k}">拿出來吃</button></div>`).join('')+'</div>':'<p class="empty">冰箱還是空的</p>')
      +'<div class="og" style="margin-top:12px"><b>背包裡可以冰的東西</b></div>'+(bin.length?'<div class="items">'+bin.map(k=>`<div class="it">${ICO[k]||''}<b>${nm(k)}</b><small>背包有 ${bag[k]} 個</small><button class="act" data-fin="${k}">放進冰箱</button></div>`).join('')+'</div>':'<p class="empty">背包裡沒有飲料或冰品，到柑仔店買一些吧！</p>')+'<p class="note">冰箱裡的東西不會融化，拿出來吃還會多恢復 5 體力。</p>';return}
-  if(sheetKind==='furn'||sheetKind==='xmas'||sheetKind==='toy'){const xm=sheetKind==='xmas',ty=sheetKind==='toy';B.innerHTML='<div class="items">'+Object.entries(FURN_META).filter(([id])=>ty?TOYS.has(id):(!TOYS.has(id)&&XMAS.has(id)===xm)).map(([id,[n,p]])=>`<div class="it">${thImg('f:'+id)}<b>${n}</b><small>家裡有 ${furnOwned[id]||0} 件</small><button class="act" data-furn="${id}">${KID?'⭐ 用 1 張貼紙換':furnSp(id)?`⭐ 特價 ${furnPrice(id)} 金幣`:`買・${p} 金幣`}</button></div>`).join('')+'</div><p class="note">點家具可以先看大圖和大小再決定。買的家具會送到家裡，回家在選單按「佈置」就能擺放。</p>';requestAnimationFrame(thPump);return}
+  if(sheetKind==='furn'||sheetKind==='xmas'||sheetKind==='toy'){const xm=sheetKind==='xmas',ty=sheetKind==='toy';B.innerHTML='<div class="items">'+Object.entries(FURN_META).filter(([id])=>!STORYF.has(id)&&(ty?TOYS.has(id):(!TOYS.has(id)&&XMAS.has(id)===xm))).map(([id,[n,p]])=>`<div class="it">${thImg('f:'+id)}<b>${n}</b><small>家裡有 ${furnOwned[id]||0} 件</small><button class="act" data-furn="${id}">${KID?'⭐ 用 1 張貼紙換':furnSp(id)?`⭐ 特價 ${furnPrice(id)} 金幣`:`買・${p} 金幣`}</button></div>`).join('')+'</div><p class="note">點家具可以先看大圖和大小再決定。買的家具會送到家裡，回家在選單按「佈置」就能擺放。</p>';requestAnimationFrame(thPump);return}
   if(sheetKind==='deco'){const sp=decoSel&&decoSel.placed;
     B.innerHTML=(HR>1?`<div class="ktv-row" style="flex-wrap:wrap;gap:6px;margin-bottom:6px">${roomsOn().map((r,i)=>`<button class="chip ${i===decoRoom?'on':''}" data-droom="${i}">${r.n}</button>`).join('')}</div>`:'')+`<p class="note">用一根手指拖曳畫面可以轉視角，兩指縮放。`+(HR>1?'上面可以切換要佈置的房間。':'')+`</p><p class="note">${sp?`選了「${NAMES[sp.id]}」：點地板可以移動，或用下面的按鈕旋轉、收起來。`:decoSel?`點地板，把「${NAMES[decoSel.id]}」放上去。`:'先選一件家具，再點地板擺放；點已經擺好的家具可以移動、旋轉或收起來。'}</p>`
      +(sp?`<div class="row2"><button class="act" data-rot>旋轉</button><button class="act alt" data-store>收起來</button></div>`:'')
-     +'<div class="items">'+Object.keys(FURN_META).filter(id=>freeOf(id)>0).map(id=>`<button class="it ${decoSel&&!decoSel.placed&&decoSel.id===id?'sel':''}" data-pick="${id}">${ICO[id]}<b>${NAMES[id]}</b><small>可擺 ${freeOf(id)} 件</small></button>`).join('')+'</div>'
+     +'<div class="items">'+Object.keys(FURN_META).filter(id=>freeOf(id)>0).map(id=>`<button class="it ${decoSel&&!decoSel.placed&&decoSel.id===id?'sel':''}" data-pick="${id}">${ICO[id]||thImg('f:'+id)}<b>${NAMES[id]}</b><small>可擺 ${freeOf(id)} 件</small></button>`).join('')+'</div>'+(requestAnimationFrame(thPump),'')
      +(Object.keys(FURN_META).some(id=>freeOf(id)>0)?'':'<p class="empty">倉庫裡沒有家具了，可以到西邊的家具行買新的。</p>')
      +`<div class="og" style="margin-top:12px"><b>這個房間的牆壁顏色（免費換）</b><div class="opt">${WALLC.map(([c,n])=>`<button class="chip ${((HCOL[decoRoom]||{}).w||'')===c?'sel':''}" data-hw="${c}">${c?`<i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${c};margin-right:4px"></i>`:''}${n}</button>`).join('')}</div><b>地板</b><div class="opt">${FLOORC.map(([c,n])=>`<button class="chip ${((HCOL[decoRoom]||{}).f||'')===c?'sel':''}" data-hf="${c}">${c?`<i style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${c};margin-right:4px"></i>`:''}${n}</button>`).join('')}</div></div>`
      +`<div class="og" style="margin-top:12px"><b>擴建房間（目前 ${HR} 間，最多 ${HRMAX} 間）</b>${HR<HRMAX?`<p class="note">每間要 100 金幣，加上 3 個遊戲攤位的小贈品（你有 ${prizeCount()} 個）。新房間會接在客廳右邊。</p><button class="act" data-room ${coins>=100&&prizeCount()>=3?'':'disabled'}>擴建一間房間</button>`:'<p class="note">房間已經全部蓋好了！</p>'}</div>`;return}
@@ -1880,6 +1889,57 @@ function lblTick(){const P=me.position,show=(mode==='walk'||mode==='drive')&&!do
     const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;const m=new THREE.Mesh(new THREE.PlaneGeometry(1.9,2.85),new THREE.MeshBasicMaterial({map:tx,transparent:true,depthWrite:false}));m.rotation.x=-PI/2;m.rotation.z=ry===0?0:ry===PI?PI:ry;
     const g2=new THREE.Group();g2.position.set(x,.05,z);g2.rotation.y=ry;m.rotation.set(-PI/2,0,0);g2.add(m);W.add(g2)})}
 
+/* ===== 小鎮故事線（攤主委託） ===== */
+const SAT=n=>({stall:n}),SK=k=>({kind:k});
+const STORY=[
+ {id:'sauce',npc:'雞排',area:'美食區',e:'🍗',title:'消失的祕方胡椒鹽',reward:{f:'st_sign',c:60},done:'有你幫忙，這罐祕方胡椒鹽我會好好收著！招牌送你掛家裡！',
+  steps:[{t:'talk',at:SAT('雞排'),hint:'找雞排老闆聊聊',say:'唉呀⋯我阿公傳下來的祕方胡椒鹽不見了！昨天收攤去福德宮拜拜，好像放在那邊忘了拿⋯可以幫我去最北邊的福德宮找找嗎？'},
+   {t:'find',pos:[1.6,-55.5],item:'🧂',name:'祕方胡椒鹽罐',hint:'到最北邊福德宮前面找胡椒鹽罐',say:'找到了！罐子上寫著「阿公祕方，不可外流」。'},
+   {t:'talk',at:SAT('雞排'),hint:'把胡椒鹽罐拿回去給雞排老闆',say:'就是這罐！太感謝你了！可以再幫我一個忙嗎？把這份剛炸好的雞排拿去福德宮，謝謝土地公保佑我找回祕方。'},
+   {t:'talk',at:SK('temple'),hint:'把雞排送到福德宮給土地公',say:'你把熱騰騰的雞排供在桌上，雙手合十：「土地公，謝謝祢！」香爐的煙好像輕輕點了點頭。'}]},
+ {id:'piece',npc:'拼圖樂園',area:'遊戲區',e:'🧩',title:'少了一片的拼圖',reward:{f:'st_puzzle',c:60},done:'終於拼完整了！這幅拼圖掛畫送你，記得掛在家裡最顯眼的地方喔！',
+  steps:[{t:'talk',at:SAT('拼圖樂園'),hint:'找拼圖樂園老闆聊聊',say:'糟糕，我最得意的「夜市全景」拼圖少了一片！剛剛有小朋友拿著它去電子遊樂場玩，你可以幫我去那邊找找嗎？'},
+   {t:'find',pos:[27,-18.5],item:'🧩',name:'藍色拼圖片',hint:'到北邊電子遊樂場（夾娃娃機、扭蛋機前面）找拼圖片',say:'在扭蛋機前面的地上撿到一片藍色拼圖！'},
+   {t:'talk',at:SAT('拼圖樂園'),hint:'把拼圖片拿回拼圖樂園',say:'就是這片！你要不要也來玩一局拼圖？玩完我就把這幅完整的掛畫送你！'},
+   {t:'do',ev:'game',key:'puzzle',hint:'在拼圖樂園玩一局拼圖（不用過關也可以）',say:'玩完一局拼圖了！'},
+   {t:'talk',at:SAT('拼圖樂園'),hint:'回去找拼圖樂園老闆',say:'怎麼樣，拼圖很好玩吧！'}]},
+ {id:'mic',npc:'KTV',area:'購物區',e:'🎤',title:'麥克風沒有聲音',reward:{f:'st_stage',c:80},done:'麥克風修好了，聲音超宏亮！這座迷你舞台送你，在家也能開演唱會！',
+  steps:[{t:'talk',at:SK('ktv'),hint:'找 KTV 店長聊聊',say:'今晚有包場，主麥克風卻沒聲音！我查過了，需要一顆新電池和一條新電線。玩具店老闆說可以給我電池，電線我記得停車場販賣機旁邊有一條⋯'},
+   {t:'find',pos:[-37,-3.6],item:'🔋',name:'電池',hint:'到西邊購物區的玩具店門口拿電池',say:'玩具店老闆幫你把電池放在門口了，拿到一顆電池！'},
+   {t:'find',pos:[-28.6,-23.2],item:'🔌',name:'麥克風電線',hint:'到停車場紅色販賣機旁邊找電線',say:'在販賣機旁邊找到一條麥克風電線！'},
+   {t:'talk',at:SK('ktv'),hint:'把電池和電線拿回 KTV',say:'裝好了！你來試唱一下吧，唱一間包廂試試看麥克風。'},
+   {t:'do',ev:'ktv',hint:'在 KTV 唱完一間包廂',say:'麥克風聲音很清楚！'},
+   {t:'talk',at:SK('ktv'),hint:'回去找 KTV 店長',say:'太好了，今晚的包場有救了！'}]},
+ {id:'pony',npc:'旋轉木馬',area:'遊樂設施區',e:'🐴',title:'迷路的小木馬',reward:{f:'st_musicbox',c:60},done:'小木馬回來了！這個木馬音樂盒送你，轉一轉就會想起今天喔。',
+  steps:[{t:'talk',at:SK('carousel'),hint:'找旋轉木馬管理員聊聊',say:'旋轉木馬上最小的那隻木馬不見了！牠總是說想看全夜市最高的風景⋯你可以去坐摩天輪，從最高的地方幫我找找看嗎？'},
+   {t:'do',ev:'ride',key:'wheel',hint:'去坐一次摩天輪，從最高點找小木馬',say:'從摩天輪最高點往下看，海盜船旁邊好像有個小小的彩色東西在發光！'},
+   {t:'find',pos:[-28,31.2],item:'🐴',name:'小木馬',hint:'到海盜船旁邊找小木馬',say:'找到了！小木馬躺在海盜船旁邊，好像玩累睡著了。'},
+   {t:'talk',at:SK('carousel'),hint:'把小木馬帶回旋轉木馬',say:'謝謝你把牠帶回來！'}]}];
+const ST={};const stCur=c=>ST[c.id]||0;const stDone=c=>stCur(c)>=c.steps.length;
+function stTgt(st){if(st.t==='find')return{x:st.pos[0],z:st.pos[1],n:st.name};if(st.t==='do'){const k=st.key==='puzzle'?STALLS.find(d=>d.game==='puzzle'):null;if(k){const t=TARGETS.find(t=>t.d===k);return t?{x:t.x,z:t.z,n:k.n}:null}const t=st.ev==='ktv'?TARGETS.find(t=>t.kind==='ktv'):st.key?TARGETS.find(t=>t.kind===st.key):null;return t?{x:t.x,z:t.z,n:st.hint}:null}
+  const a=st.at;if(a.stall){const d=STALLS.find(x=>x.n===a.stall);const t=d&&TARGETS.find(t=>t.d===d);return t?{x:t.x,z:t.z,n:a.stall}:null}const t=TARGETS.find(t=>t.kind===a.kind);return t?{x:t.x,z:t.z,n:{temple:'福德宮',ktv:'KTV',carousel:'旋轉木馬'}[a.kind]||a.kind}:null}
+function stAtMatch(at,t){if(!t||!at)return false;if(at.stall)return t.kind==='stall'&&t.d&&t.d.n===at.stall;return t.kind===at.kind}
+function stSay(c,txt,e,cb){$('#syE').textContent=e||c.e;$('#syN').textContent=c.title;$('#syT').textContent=txt;$('#syD').classList.add('on');sfx('ding');stCB=cb||null}
+let stCB=null;$('#syOK').addEventListener('click',()=>{$('#syD').classList.remove('on');const f=stCB;stCB=null;f&&f()});
+function stAdvance(c){ST[c.id]=stCur(c)+1;stPick();if(stDone(c)){const r=c.reward;furnOwned[r.f]=(furnOwned[r.f]||0)+1;addBag(r.f);coins+=r.c;renderQ();setTimeout(()=>{stSay(c,c.done+`\n\n🎁 獲得「${NAMES[r.f]}」（已送到家裡，可以在佈置擺放）和 ${r.c} 金幣！`,'🎉');sfx('fanfare');spawnFx('heart',10)},250);if(STORY.every(stDone))setTimeout(()=>toast('🏆 小鎮委託全部完成！你是夜市小鎮的英雄！'),3000)}
+  else{const n=c.steps[stCur(c)];setTimeout(()=>toast(`📜 ${c.title}：下一步 ${n.hint}`),400);if(GD&&GD.st===c.id){const g=stTgt(n);if(g&&n.t!=='talk'||g)stGo(c)}}if(target)showNear(target)}
+function storyNear(t){const b=$('#actS');if(!b)return;b.style.display='none';b.onclick=null;if(KID||!t)return;
+  for(const c of STORY){if(stDone(c))continue;const i=stCur(c),st=c.steps[i];if(st.t!=='talk'||!stAtMatch(st.at,t))continue;
+    b.style.display='';b.textContent=i===0?`📜 老闆好像有煩惱⋯（${c.title}）`:`📜 ${c.title}：${st.hint}`;b.onclick=()=>{b.style.display='none';stSay(c,st.say,null,()=>{stAdvance(c);if(i===0)setTimeout(()=>stGo(c),500)})};return}}
+function stGo(c){const st=c.steps[stCur(c)];if(!st)return;const g=stTgt(st);if(!g)return;if(inHome){toast('先出門再去喔');return}guideTo({x:g.x,z:g.z,n:g.n});GD.st=c.id}
+/* 地上的委託物品 */
+const STP={};function stPick(){Object.keys(STP).forEach(k=>{W.remove(STP[k]);delete STP[k]});if(KID)return;STORY.forEach(c=>{if(stDone(c))return;const st=c.steps[stCur(c)];if(st.t!=='find')return;
+  const g=new THREE.Group();g.position.set(st.pos[0],0,st.pos[1]);const[cv,cx]=canv(128,128);cx.font=`96px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(st.item,64,70);const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));sp.scale.set(1.1,1.1,1);sp.position.y=1;sp.renderOrder=5;g.add(sp);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.55,.75,24),new THREE.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.8,side:THREE.DoubleSide}));ring.rotation.x=-PI/2;ring.position.y=.05;g.add(ring);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,5,10,1,true),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:.25,depthWrite:false}));beam.position.y=2.5;g.add(beam);g.userData={sp,c,st};W.add(g);STP[c.id]=g})}
+setInterval(()=>{if(KID||inHome||mode!=='walk')return;const P=me.position,tt=performance.now()/1000;Object.values(STP).forEach(g=>{g.userData.sp.position.y=1+Math.sin(tt*3)*.15;const {c,st}=g.userData;if(Math.hypot(P.x-g.position.x,P.z-g.position.z)<1.7&&!$('#syD').classList.contains('on')){W.remove(g);delete STP[c.id];if(GD&&GD.st===c.id)guideOff();stSay(c,st.say,st.item,()=>stAdvance(c))}})},120);
+function storyEv(ev,key){STORY.forEach(c=>{if(stDone(c))return;const st=c.steps[stCur(c)];if(st.t==='do'&&st.ev===ev&&(!st.key||st.key===key)){setTimeout(()=>stSay(c,st.say,null,()=>stAdvance(c)),1200)}})}
+/* 委託清單 */
+function renderStL(){$('#syB').innerHTML=STORY.map(c=>{const i=stCur(c),d=stDone(c),st=c.steps[i];return `<div class="frw"><div><b>${c.e} ${c.title}</b><small>${c.area}・${c.npc}・${d?'✅ 已完成':i===0?'還沒開始':`進度 ${i}/${c.steps.length}`}</small><small style="color:var(--ink)">${d?`獎勵：${NAMES[c.reward.f]}`:`下一步：${st.hint}`}</small></div>${d?'':`<button class="act" data-stgo="${c.id}">帶我去</button>`}</div>`}).join('')}
+$('#syMB').addEventListener('click',()=>{menuSet(false);renderStL();$('#syL').classList.add('on');sfx('click')});
+$('#syB').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.stgo;if(!id)return;const c=STORY.find(x=>x.id===id);$('#syL').classList.remove('on');if(c)stGo(c)});
+setTimeout(stPick,500);
+
 /* ===== 好友、參觀朋友家、留言本、一起去玩 ===== */
 const FRI=new Map();let friLoaded=false,frTab=0,VISIT=null,GBH=null,goInvite=null;const goSeen=new Set();
 async function fdb(){try{return HOSTED&&window.claude?await window.claude.use('db'):null}catch(_){return null}}
@@ -1929,9 +1989,10 @@ async function gbCheck(){const db=await fdb();if(!db||!myId)return;try{const see
 /* ===== 收集冊 ===== */
 const CRD=new Set();let TTL='';let cTab=0;
 const CCAT=[['衣服配件','👕',()=>Object.keys(ITEMS),id=>owned.has(id)||COLL.has(id),id=>ITEMS[id].n,id=>thImg('c:'+id),'購物區的衣服、帽子、鞋子攤',['小小潮人','夜市時尚王']],
- ['家具','🛋️',()=>Object.keys(FURN_META),id=>(furnOwned[id]||0)>0||COLL.has(id),id=>NAMES[id],id=>thImg('f:'+id),'家具行、聖誕市集、玩具店',['佈置新手','室內設計師']],
+ ['家具','🛋️',()=>Object.keys(FURN_META).filter(k=>!STORYF.has(k)),id=>(furnOwned[id]||0)>0||COLL.has(id),id=>NAMES[id],id=>thImg('f:'+id),'家具行、聖誕市集、玩具店',['佈置新手','室內設計師']],
  ['遊戲小贈品','🧸',()=>Object.keys(PRIZES),id=>COLL.has(id)||(bag[id]||0)>0,id=>PRIZES[id],id=>ICO[id]||'','遊戲區的小遊戲、夾娃娃機、扭蛋機',['攤位常客','夜市遊戲王']],
  ['繪本','📚',()=>Object.keys(BOOKS).filter(k=>!BOOKS[k].soon),id=>booksOwned.has(id),id=>BOOKS[id].n,id=>ICO[id]||'','購物區的童書區',['小書迷','故事大王']],
+ ['小鎮故事','📜',()=>[...STORYF],id=>(furnOwned[id]||0)>0||COLL.has(id),id=>NAMES[id],id=>thImg('f:'+id),'選單「委託」裡攤主們的小鎮委託',['熱心鎮民','小鎮英雄']],
  ['設施徽章','🏅',()=>Object.keys(CHDEF),id=>badges.has(id),id=>CHDEF[id].n,id=>`<div class="q">🏅</div>`,'遊樂設施的挑戰關卡',['設施新手','設施達人']]];
 const CREW=[50,150];
 function collStat(i){const C=CCAT[i],ids=C[2](),n=ids.filter(C[3]).length;return{n,t:ids.length}}
@@ -2462,7 +2523,7 @@ gS.addEventListener('click',()=>{{const rb=$('#pzRe');if(rb)rb.style.display='no
 const SKEY=KID?'nightmarket-save-kid':'nightmarket-save-v1';let lastLocal='',lastDb='',dbDoc=null,dbReady=false,dbBusy=false,resetting=false,saved=null;
 const HEX=/^#[0-9a-fA-F]{6}$/;
 function snap(){return{v:1,mv:1,pv:1,books:[...booksOwned],pz:puzzleLv,claims:[...claims],coins,stamina,bag:{...bag},eaten:[...eaten],played:[...played],rides:[...rides],owned:[...owned],look:{...look},q:QR,furnOwned:{...furnOwned},fridge:{...FRIDGE},sec:{...SECRET},trash,trashT:Math.round(trashT),badges:[...badges],tickets:myTickets.slice(-60),lt:LT,stk:STK,lt2:L2.slice(-40),car:{...CAR,own:[...CAR.own],mods:[...CAR.mods],cust:CUST},moto:{own:[...MOTO.own],a:MOTO.a,b:MOTO.b},
-  hr:HR,hv:2,aff:{...AFF},hc:HCOL.map(o=>o?{w:o.w||'',f:o.f||''}:null),col:[...COLL],cr:[...CRD],ttl:TTL,placed:placed.map(p=>({id:p.id,x:p.x,z:p.z,rot:p.rot})),pos:inHome?null:[+me.position.x.toFixed(1),+me.position.z.toFixed(1)],t:Date.now()}}
+  hr:HR,hv:2,aff:{...AFF},st:{...ST},hc:HCOL.map(o=>o?{w:o.w||'',f:o.f||''}:null),col:[...COLL],cr:[...CRD],ttl:TTL,placed:placed.map(p=>({id:p.id,x:p.x,z:p.z,rot:p.rot})),pos:inHome?null:[+me.position.x.toFixed(1),+me.position.z.toFixed(1)],t:Date.now()}}
 function applySave(s){try{if(!s||s.v!==1)return false;
   if(s.fridge&&typeof s.fridge==='object'){FRIDGE={};Object.entries(s.fridge).forEach(([k,v])=>{if(COLD.has(k)&&Number.isFinite(v)&&v>0)FRIDGE[k]=Math.min(99,Math.floor(v))})}
   if(s.sec&&typeof s.sec==='object'){const c=s.sec;if(Array.isArray(c.cats))SECRET.cats=c.cats.filter(x=>Number.isInteger(x)&&x>=0&&x<5);['allch','bottle3','gacha'].forEach(k=>SECRET[k]=!!c[k]);if(Number.isFinite(c.pzh))SECRET.pzh=clamp(c.pzh,0,3);catSync()}
@@ -2487,6 +2548,7 @@ function applySave(s){try{if(!s||s.v!==1)return false;
     if(s.moto&&typeof s.moto==='object'){const mo=s.moto;if(Array.isArray(mo.own))MOTO.own=new Set(mo.own.filter(k=>MOTOM[k]).concat('scoot'));MOTO.a=MOTOM[mo.a]&&MOTO.own.has(mo.a)?mo.a:'scoot';MOTO.b=MOTOM[mo.b]&&MOTO.own.has(mo.b)?mo.b:null}applyCar()}
   if(Array.isArray(s.lt2)){L2.length=0;s.lt2.forEach(t=>{if(t&&Array.isArray(t.n)&&t.n.length===3&&typeof t.d==='string')L2.push({n:t.n.map(x=>clamp(Math.round(x),1,10)),d:t.d,c:!!t.c,w:+t.w||0})})}
   HCOL.length=0;if(Array.isArray(s.hc))s.hc.slice(0,HRMAX).forEach((o,i)=>{if(o&&typeof o==='object')HCOL[i]={w:WALLC.some(x=>x[0]===o.w)?o.w:'',f:FLOORC.some(x=>x[0]===o.f)?o.f:''}});
+  Object.keys(ST).forEach(k=>delete ST[k]);if(s.st&&typeof s.st==='object')STORY.forEach(c=>{const v=s.st[c.id];if(Number.isFinite(v))ST[c.id]=clamp(Math.floor(v),0,c.steps.length)});try{stPick()}catch(_){}
   Object.keys(AFF).forEach(k=>delete AFF[k]);if(s.aff&&typeof s.aff==='object')Object.entries(s.aff).forEach(([k,v])=>{if(STALLS.some(d=>d.n===k)&&Number.isFinite(v))AFF[k]=clamp(Math.floor(v),0,60)});
   COLL.clear();if(Array.isArray(s.col))s.col.forEach(k=>{if(typeof k==='string'&&NAMES[k])COLL.add(k)});CRD.clear();if(Array.isArray(s.cr))s.cr.forEach(k=>{if(/^[0-9][hf]$/.test(k))CRD.add(k)});TTL=typeof s.ttl==='string'?s.ttl.slice(0,8):'';collSync();
   if(Number.isFinite(s.hr)){HR=clamp(Math.floor(s.hr),1,HRMAX);buildRooms()}else buildShell();
@@ -2729,8 +2791,8 @@ function drawTV(now){if(!tvOn())return;const c=$('#tvC'),g=c.getContext('2d'),t=
 
 /* ================= 遊戲說明 ================= */
 const GUIDE_INIT=1;
-const NEWSV2='2026-12-19b';
-const UPD=[['12/19 第 B 階段：好友、收集冊、顧攤',['👫 好友：在「線上玩家」或留言板名字旁按「＋好友」。選單「好友」看誰在線、去找他、邀他一起玩，也能去朋友家參觀（只能看不能動），在他家的留言本留話。','💬 留言板點別人的名字可以 @ 他，被 @ 的人會收到提示。','🏠 佈置時可以換每個房間的牆壁顏色和地板（免費）；電視新聞台會播最新公告和今日限定。','📒 新增收集冊：衣服、家具、遊戲小贈品、繪本、設施徽章，集到一半和全部集滿都有金幣和稱號，稱號會顯示在你名字旁邊。','🎪 遊戲攤可以「幫忙顧攤」換獎品給客人；常去打工的攤位老闆會記得你，好感度越高越有折扣，最高每天請你一份。','🎤 KTV 歌單變成 27 首、每天換 15 首；有今日猜歌王排行，還能邀線上朋友對戰同一組歌。','🚗 汽車改裝新增車身貼紙：火焰、星星、愛心、賽車條紋、幸運 88。']],['12/19 改版（Muse 試玩回饋第 A 階段）',['🛍️ 買衣服前可以先「試穿」，喜歡再按「買下」；家具、繪本會先跳出確認窗，顯示價格、買完剩多少，家具還有 3D 縮圖和大小。','⭐ 每天有「今日限定」：一種小吃半價（每天限 3 份），一件衣服或家具打 7 折，開場畫面會告訴你今天是什麼。','🎟️ 拿到抽獎券時會說今天還能拿幾張、要做什麼；連續登入天數各處顯示一致；抽獎公告欄會寫獎品和開獎時間。','🆕 新玩家一開始有 100 金幣（舊存檔不變）。','🎠 遊樂設施提早下來，會按沒坐完的時間退錢，挑戰也不算失敗。','🏎️ 卡丁車有 3、2、1 倒數才開始計時，跑出賽道會出現「回到賽道」，離太遠會自動拉回；顯示時速。','📷 擋住角色的建築、屋頂、摩天輪車廂都會變半透明；鏡頭不會拉得太近；坐旋轉木馬鏡頭不會跑進屋頂。','🏷️ 攤位上方的浮動標示改成小圖示，不跟招牌重複；隔著別的攤位不會跳錯提示；床變大，站床邊就能睡覺。','🅿️ 停車場空格擺了花台、小樹、販賣機和長椅；卡丁車出口牌放大；說明全部更新成新的選單位置。']],['12/18 新增：幼兒模式 👶',['👶 開始畫面多了「幼兒模式」按鈕，給 4 歲左右的小朋友玩：不用金幣、不用體力，也不會遇到醉漢或打工。','🖼 畫面下方有 10 個大圖示（旋轉木馬、搖搖車、咖啡杯、摩天輪、撈金魚、拼圖、射氣球、夾娃娃、冰淇淋、我的家），點一下就會自動走過去開始玩，還會用聲音說話。','⭐ 每玩完一次拿 1 張貼紙，貼紙可以在家具行換家具，回家佈置房間。拼圖和原本一樣。','⏰ 一次玩 15 分鐘，時間到會放煙火提醒休息。大人長按右上角 🔒 2 秒可以再玩 15 分鐘，或回到一般模式。幼兒模式的進度和一般模式分開存。']],['12/17 第 3 批：公仔風角色',['🧸 所有人物換成「公仔風」：大頭、圓臉、有亮光的大眼睛和腮紅，看起來更可愛；衣服、髮型、帽子、眼鏡、背包都能照常搭配。','😆 表情變豐富了：開心、大笑、眨眼、愛心眼、害羞、驚訝、生氣、哭哭、想睡、辣到、鬼臉。選單裡新增「表情」按鈕，隨時可以換，線上朋友也看得到。','📸 拍大頭貼也能選這 12 種表情。','🎭 吃到辣的、玩遊戲贏了、遇到醉漢、被送醫院時，臉會自動換表情。','👗 想換回原本的精緻角色，打開衣櫃選「其他角色」就可以。']],
+const NEWSV2='2026-12-19c';
+const UPD=[['12/19 新增：小鎮委託 📜',['攤主們遇到小麻煩了！走到雞排、拼圖樂園、KTV、旋轉木馬旁邊，看到黃色的「📜 老闆好像有煩惱」就點下去。','4 條委託：消失的祕方胡椒鹽、少了一片的拼圖、麥克風沒有聲音、迷路的小木馬。要找的東西會在地上發光，選單「委託」可以看進度、按「帶我去」。','完成可以拿到限定家具（金色雞排招牌、拼圖掛畫、迷你舞台、木馬音樂盒）和金幣，收集冊也多了「小鎮故事」。']],['12/19 第 B 階段：好友、收集冊、顧攤',['👫 好友：在「線上玩家」或留言板名字旁按「＋好友」。選單「好友」看誰在線、去找他、邀他一起玩，也能去朋友家參觀（只能看不能動），在他家的留言本留話。','💬 留言板點別人的名字可以 @ 他，被 @ 的人會收到提示。','🏠 佈置時可以換每個房間的牆壁顏色和地板（免費）；電視新聞台會播最新公告和今日限定。','📒 新增收集冊：衣服、家具、遊戲小贈品、繪本、設施徽章，集到一半和全部集滿都有金幣和稱號，稱號會顯示在你名字旁邊。','🎪 遊戲攤可以「幫忙顧攤」換獎品給客人；常去打工的攤位老闆會記得你，好感度越高越有折扣，最高每天請你一份。','🎤 KTV 歌單變成 27 首、每天換 15 首；有今日猜歌王排行，還能邀線上朋友對戰同一組歌。','🚗 汽車改裝新增車身貼紙：火焰、星星、愛心、賽車條紋、幸運 88。']],['12/19 改版（Muse 試玩回饋第 A 階段）',['🛍️ 買衣服前可以先「試穿」，喜歡再按「買下」；家具、繪本會先跳出確認窗，顯示價格、買完剩多少，家具還有 3D 縮圖和大小。','⭐ 每天有「今日限定」：一種小吃半價（每天限 3 份），一件衣服或家具打 7 折，開場畫面會告訴你今天是什麼。','🎟️ 拿到抽獎券時會說今天還能拿幾張、要做什麼；連續登入天數各處顯示一致；抽獎公告欄會寫獎品和開獎時間。','🆕 新玩家一開始有 100 金幣（舊存檔不變）。','🎠 遊樂設施提早下來，會按沒坐完的時間退錢，挑戰也不算失敗。','🏎️ 卡丁車有 3、2、1 倒數才開始計時，跑出賽道會出現「回到賽道」，離太遠會自動拉回；顯示時速。','📷 擋住角色的建築、屋頂、摩天輪車廂都會變半透明；鏡頭不會拉得太近；坐旋轉木馬鏡頭不會跑進屋頂。','🏷️ 攤位上方的浮動標示改成小圖示，不跟招牌重複；隔著別的攤位不會跳錯提示；床變大，站床邊就能睡覺。','🅿️ 停車場空格擺了花台、小樹、販賣機和長椅；卡丁車出口牌放大；說明全部更新成新的選單位置。']],['12/18 新增：幼兒模式 👶',['👶 開始畫面多了「幼兒模式」按鈕，給 4 歲左右的小朋友玩：不用金幣、不用體力，也不會遇到醉漢或打工。','🖼 畫面下方有 10 個大圖示（旋轉木馬、搖搖車、咖啡杯、摩天輪、撈金魚、拼圖、射氣球、夾娃娃、冰淇淋、我的家），點一下就會自動走過去開始玩，還會用聲音說話。','⭐ 每玩完一次拿 1 張貼紙，貼紙可以在家具行換家具，回家佈置房間。拼圖和原本一樣。','⏰ 一次玩 15 分鐘，時間到會放煙火提醒休息。大人長按右上角 🔒 2 秒可以再玩 15 分鐘，或回到一般模式。幼兒模式的進度和一般模式分開存。']],['12/17 第 3 批：公仔風角色',['🧸 所有人物換成「公仔風」：大頭、圓臉、有亮光的大眼睛和腮紅，看起來更可愛；衣服、髮型、帽子、眼鏡、背包都能照常搭配。','😆 表情變豐富了：開心、大笑、眨眼、愛心眼、害羞、驚訝、生氣、哭哭、想睡、辣到、鬼臉。選單裡新增「表情」按鈕，隨時可以換，線上朋友也看得到。','📸 拍大頭貼也能選這 12 種表情。','🎭 吃到辣的、玩遊戲贏了、遇到醉漢、被送醫院時，臉會自動換表情。','👗 想換回原本的精緻角色，打開衣櫃選「其他角色」就可以。']],
  ['12/17 第 2 批修正',['📝 今日任務：同一天內容固定，每個任務下面寫怎麼完成，點「帶我去」會出現黃色箭頭和光柱帶路；任務有進度時會跳提示。','🍳 點餐前看得到「體力 +10」，體力已滿會提醒你先外帶；打工按鈕會寫「體力 -25・約賺 35～60」。','🧑‍🍳 打工：一開班就有客人，訂單改成圖示、泡泡變小並顯示耐心條，出餐後泡泡馬上消失；同一種點單不會一直重複，連續做對有連擊獎勵。','🐟 撈金魚：魚游慢一點、比較好點中，點空只會讓紙網濕一點點，有紙網耐久條。','🧩 拼圖：拼完後分成「下一關」和「重玩這一關」兩個按鈕。','🚗 搖搖車：喇叭亮起的時間變長，亮起時按鈕會發光、手機會震動，結束時告訴你成績和獎勵條件。','📷 屋頂、遮雨棚、招牌擋到角色時會自動變半透明；吃東西時鏡頭不會貼太近。','🌷 卡丁車賽道中間變成小公園：花圃、長椅、行人穿越道出口；招財貓變大看得到了。']],
  ['12/17 介面改版',['☰ 畫面變清爽了：上方只留金幣和體力，其他功能（傳送、任務、衣櫃、背包、拍照、留言、公告、說明）都收進右上角「選單」，有新訊息時選單會亮紅點。','🏮 每個攤位和設施上方都有圖示＋名稱，遠遠就看得到賣什麼；站在攤位旁邊一圈都能互動。','👆 直接點攤位或地面，角色會自己走過去。','🗑️ 攤位旁邊有垃圾桶時，卡片會多一個「順便丟垃圾」按鈕，不會再擋住攤位。','⬆ 聖誕樹廣場地上有往四個區域的大箭頭；東邊入口統一叫「遊戲區」。','🎄 進遊戲只會跳一張歡迎卡，第一次玩會先教 3 個基本操作；公告改成選單紅點，想看再點。','👮 派出所的警察換上警察制服和警帽。']],
  ['12/16 更新',['🍺 突發狀況：KTV 門口偶爾會出現醉漢來要錢！可以給錢、打回去（挑戰），或遠遠看到就去美食區西北邊的「夜市派出所」報警拿獎勵。打贏後警察會來，要躲 18 秒；打輸會被送醫院付醫藥費。','🎠 玩遊樂設施（旋轉木馬、咖啡杯、摩天輪、海盜船、卡丁車）時，可以拖曳畫面轉視角，雙指或右邊 ＋／－ 放大縮小。','🚗 每台車的烤漆、輪框、尾翼、霓虹燈和車牌都分開了。改裝和車牌會先選你買的那台車；原本的小敞篷維持標配。','🧩 修正拼圖：冰淇淋等關卡有好幾塊長得一模一樣，放對位置卻不算完成，現在一樣的塊互換也算拼好。']],
